@@ -1,0 +1,38 @@
+# Developer handbook
+
+For anyone who has to **read, change, or trust** this code, **including people who are new to programming or to banking**.
+Nothing here assumes you know the jargon. Every new word is explained the first time, and there is a [glossary](07-glossary.md).
+
+## Where to start
+| You are... | Read in this order |
+|---|---|
+| **Brand new** (a layman who can read a little code) | [1. Big picture](01-big-picture.md), [Glossary](07-glossary.md), [How the code works (story version)](../guides/how-the-code-works.md), then [2. Code map](02-code-map.md) |
+| **A developer joining the project** | 1, 2, then [3. Backend](03-backend-walkthrough.md), [4. App](04-app-walkthrough.md), [5. Consoles](05-consoles-walkthrough.md), [8. How to change things](08-how-to-change-things.md) |
+| **A developer integrating from outside** (a company's engineer) | [Company tutorial](../guides/tutorial-company.md), [API cheat sheet](09-api-cheatsheet.md), `bank-sdks` |
+| **Checking safety** (a reviewer or auditor) | 1 (the six rules), [6. Database](06-database-guide.md), `bank-platform/docs/CUSTOMER_SECURITY.md`, the "not built" lists |
+
+## The pages
+| Page | What it answers |
+|---|---|
+| [1. Big picture](01-big-picture.md) | What are the pieces? How does one request travel through the layers? What are the six rules the code never breaks? |
+| [2. Code map](02-code-map.md) | **The numbers**: files, lines, functions, types, `if`s, loops, tests, per layer and per file. Made by a script, so it can be refreshed. |
+| [3. Backend walkthrough](03-backend-walkthrough.md) | The Rust service, layer by layer, with the types and the patterns that repeat. |
+| [4. App walkthrough](04-app-walkthrough.md) | The Flutter app: how a tap becomes a request and an answer becomes a screen. |
+| [5. Consoles walkthrough](05-consoles-walkthrough.md) | The two web consoles (plain JavaScript) and the safety rules they follow. |
+| [6. Database guide](06-database-guide.md) | Every table and column in plain words. Made from the migrations. |
+| [7. Glossary](07-glossary.md) | Banking words and programming words, A to Z. |
+| [8. How to change things](08-how-to-change-things.md) | Step-by-step recipes: add an endpoint, a screen, a console tab, a bank connection, a table. |
+| [9. API cheat sheet](09-api-cheatsheet.md) | All 100 endpoints: who may call, where the code is, what it does. Made from the route files. |
+
+## Refresh the generated pages
+Three pages are made by scripts in [`../tools/`](../tools/), so the numbers never go stale. After changing code:
+```bash
+python3 tools/code_stats.py ~/bank-repos > developer/02-code-map.md
+python3 tools/db_doc.py     ~/bank-repos > developer/06-database-guide.md
+python3 tools/api_list.py   ~/bank-repos > developer/09-api-cheatsheet.md
+```
+(`~/bank-repos` is the folder that holds `bank-platform`, `bank-app` and `bank-sdks` side by side.)
+
+## What this handbook does NOT claim
+- The numbers in the code map come from simple text matching, not a compiler. They are close, not exact.
+- No real bank is connected. Live mode moves no money. See the "not built" lists in each repo's README.

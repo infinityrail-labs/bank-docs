@@ -7,7 +7,7 @@ Banking software you can hand to other companies, plus a customer app on every p
 | [bank-platform](https://github.com/infinityrail-labs/bank-platform) | The Rust service: accounts, payouts, collections, UPI, cards, the ledger, the consoles. |
 | [bank-app](https://github.com/infinityrail-labs/bank-app) | The customer app in Flutter (Android, iOS, web, Windows, macOS, Linux). |
 | [bank-sdks](https://github.com/infinityrail-labs/bank-sdks) | Client libraries for companies: Python, JavaScript, Dart. |
-| **bank-docs** (this one) | Pictures, videos, guides, and the scripts that make them. |
+| **bank-docs** (this one) | Pictures, videos, tutorials, the developer handbook, and the scripts that make them. |
 
 ## Watch
 | Video | |
@@ -18,13 +18,30 @@ Banking software you can hand to other companies, plus a customer app on every p
 
 ![Customer app tour](videos/customer-app-tour.gif)
 
-## Read
-| Guide | For |
+## Learn how to use it (tutorials)
+| Tutorial | For | Time |
+|---|---|---|
+| [Customers: your money step by step](guides/tutorial-customer.md) | Anyone using the app | 10 min |
+| [Companies: send your first payout](guides/tutorial-company.md) | A company's developer | 15 min |
+| [Bank staff: run the operator console](guides/tutorial-operator.md) | The bank's own team | 15 min |
+
+## Understand the code (developer handbook)
+Start at **[developer/README.md](developer/README.md)**. It is written so that a developer who is new to banking, and even someone new to programming, can follow it.
+
+| Page | What you get |
 |---|---|
-| [The customer app](guides/customer-app.md) | Customers, and anyone who wants to see what they get. |
-| [Use the bank through the API](guides/client-integration.md) | A company's developers. |
-| [The operator console](guides/operator-console.md) | The bank's own team. |
-| [How the code works](guides/how-the-code-works.md) | Anyone, no programming needed. |
+| [Big picture](developer/01-big-picture.md) | The pieces, the layers, one request step by step, the six rules |
+| [Code map](developer/02-code-map.md) | **The numbers**: files, lines, functions, types, `if`s, loops, tests, per layer and per file |
+| [Backend walkthrough](developer/03-backend-walkthrough.md) | The Rust service, layer by layer |
+| [App walkthrough](developer/04-app-walkthrough.md) | The Flutter app |
+| [Consoles walkthrough](developer/05-consoles-walkthrough.md) | The two web consoles |
+| [Database guide](developer/06-database-guide.md) | Every table and column in plain words |
+| [Glossary](developer/07-glossary.md) | Banking and programming words, A to Z |
+| [How to change things](developer/08-how-to-change-things.md) | Recipes: add an endpoint, a screen, a bank connection, a table |
+| [API cheat sheet](developer/09-api-cheatsheet.md) | All 100 endpoints, who may call each |
+
+## Older overview pages
+[The customer app](guides/customer-app.md), [Use the bank through the API](guides/client-integration.md), [The operator console](guides/operator-console.md), [How the code works (the story version)](guides/how-the-code-works.md).
 
 ## Pictures
 <p>
@@ -35,7 +52,13 @@ Every screen is in `images/` for phone and desktop, light and dark (`phone-dark`
 `desktop-light`), and the two web consoles are in `images/consoles/`.
 
 ## Make them again
-The pictures and videos are made by scripts, so they can be refreshed after the app changes.
+The pictures, videos and three of the handbook pages (code map, database guide, API cheat sheet) are made by scripts, so they can be refreshed after the code changes.
+```bash
+python3 tools/code_stats.py ~/bank-repos > developer/02-code-map.md
+python3 tools/db_doc.py     ~/bank-repos > developer/06-database-guide.md
+python3 tools/api_list.py   ~/bank-repos > developer/09-api-cheatsheet.md
+```
+For the pictures and videos:
 ```bash
 # 1. Start bank-platform (with PLATFORM_MASTER_KEY and UPI_VPA set) and serve the bank-app web build on :8099.
 # 2. Fill it with demo data:
