@@ -9,7 +9,8 @@ from pathlib import Path
 from demo import API, CHROME, sync_playwright
 
 ADMIN = "aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbb"
-OUT = Path(__file__).resolve().parent.parent / "images" / "consoles"
+import os
+OUT = Path(os.environ.get("OUT_DIR") or (Path(__file__).resolve().parent.parent / "images" / "consoles"))
 
 
 def call(method, path, body=None, token=ADMIN, key=None):

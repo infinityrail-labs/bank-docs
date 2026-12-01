@@ -81,6 +81,11 @@ def console_tour(pw):
     s = Session(pw, (1280, 720), dark=False, record=True)
     page = s.page
     say = lambda text, ms=2400: (s.caption(text), s.pause(ms))
+    click = lambda locator: (s.mark_click(*centre(locator)), locator.click(), s.frame())
+
+    def centre(locator):
+        box = locator.bounding_box()
+        return (box["x"] + box["width"] / 2, box["y"] + box["height"] / 2) if box else (0, 0)
 
     def sign_in_with(token):
         page.wait_for_selector("input[type=password]")
@@ -89,7 +94,8 @@ def console_tour(pw):
         s.pause(1500)
 
     page.goto(f"{API}/portal")
-    say("For a company that integrates: the client portal", 1800)
+    s.pause(600)
+    say("For a company that integrates: the client portal", 2400)
     sign_in_with(secret)
     say("Test mode: fake money and a simulated bank. Nothing here is real.", 3000)
     for tab, text in [("Customers", "Your customers, and whether their identity is verified"), ("Accounts", "Their accounts and balances"),
@@ -102,16 +108,28 @@ def console_tour(pw):
     boxes.nth(0).fill("250.00")
     boxes.nth(1).fill("asha@okbank")
     say("Type an amount and a UPI address", 1800)
-    page.get_by_role("button", name="Send payout").click()
+    click(page.get_by_role("button", name="Send payout"))
     s.pause(1500)
     say("Settled. The sandbox bank answers on demand: @fail, @pending, @timeout", 3600)
+    click(page.get_by_role("button", name="Switch light or dark").first)
+    say("Light or dark: your choice, and it is remembered", 2600)
+    click(page.get_by_role("button", name="Switch light or dark").first)
+    s.pause(500)
 
     page.goto(f"{API}/dashboard")
-    say("For the bank's own team: the operator console", 2000)
+    s.pause(600)
+    say("For the bank's own team: the operator console", 2400)
     sign_in_with(ADMIN)
-    for tab, text in [("Overview", "Everything at a glance, and one button to verify the whole ledger"), ("Clients", "Onboard clients, keys, limits and fees"),
-                      ("Review", "Anything the bank was unsure about waits here for a person"), ("Banks", "Which banks carry which payments, and their health"),
-                      ("Audit", "Every action staff take is recorded here, before it happens")]:
+    for tab, text in [("Overview", "Everything at a glance, and one button to verify the whole ledger"), ("Clients", "Onboard clients, keys, limits and fees")]:
+        page.goto(f"{API}/dashboard#{tab}")
+        say(text, 2800)
+    page.goto(f"{API}/dashboard#Review")
+    say("Anything the bank was unsure about waits here for a person", 2800)
+    click(page.get_by_role("button", name="mark_failed").first)
+    say("A person must say why. It goes in the audit log.", 3000)
+    click(page.get_by_role("button", name="Cancel"))
+    s.pause(400)
+    for tab, text in [("Banks", "Which banks carry which payments, and their health"), ("Audit", "Every action staff take is recorded here, before it happens")]:
         page.goto(f"{API}/dashboard#{tab}")
         say(text, 2800)
     s.save_video(VIDEOS / "console-tour.mp4", VIDEOS / "console-tour.gif")
