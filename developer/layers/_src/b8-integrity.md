@@ -1,0 +1,82 @@
+# Layer 8: Integrity and upkeep (`chain.rs`, `worker.rs`, `metrics.rs`)
+
+*Backend, layer 8 of 8. Generated numbers were measured on {{DATE}}.*
+
+## In one sentence
+This layer keeps the bank **honest** (a tamper-evident ledger that shows if history was edited), **running** (background jobs), and **observable** (numbers that monitoring tools can watch).
+
+## An everyday picture
+A ledger book where every page is **stamped with a fingerprint of the page before it**: tear out or change a page and every later stamp stops matching. Plus a night-shift crew that does the chores on a timer (send messages, tidy up, re-check the book), and a dashboard on the wall with dials.
+
+## Where it sits
+```mermaid
+flowchart TB
+  B["Layer 3: every money change calls append()"] --> CH["chain.rs: build a block with the previous hash"]
+  CH --> DB[("blocks (append-only)")]
+  W["worker.rs: timers"] --> V["verify the whole chain"]
+  W --> An["record an anchor (head hash)"]
+  W --> WH["deliver webhooks"]
+  V --> M["metrics.rs: bank_chain_valid"]
+  M --> Prom["Prometheus / Grafana / Alertmanager"]
+```
+
+## The numbers
+{{STATS}}
+
+## The files
+{{FILES}}
+
+## The hash chain (`chain.rs`)
+- Every transaction becomes a **block**: `{index, prev_hash, transaction, hash}`.
+- The block's **hash** is the SHA-256 of `index | prev_hash | the transaction's fields` (id, account, kind, currency, amount, balance after, time). Block 0 is the **genesis** block whose "previous hash" is 64 zeros.
+- **Change any old transaction** and its hash changes, so the next block's `prev_hash` no longer matches, and so on to the end. `verify` walks the chain and reports **exactly where** the history was altered.
+- **Second guard:** the database itself refuses `UPDATE` and `DELETE` on `blocks` (a trigger), so editing needs someone to remove the trigger first.
+- **Honest scope:** this is a **private, single-writer** chain run by the bank itself. It gives **tamper evidence**, not a distributed network and not a cryptocurrency.
+- **Anchors:** an *anchor* is the head hash at one moment. Copies kept **outside** the bank (`scripts/publish_anchors.py`) mean even someone with full database access cannot rewrite history without the outside copies disagreeing. `GET /chain/anchors` is **public on purpose** so auditors and partners can keep copies.
+
+`Bank::verify_chain` reads the chain in pages of 5,000 blocks and feeds a `Verifier`, so verifying a huge ledger does not need it all in memory.
+
+## The background jobs (`worker.rs`)
+One task runs several timers; every tick does one chore:
+| Timer | Chore |
+|---|---|
+| every **5 seconds** | deliver queued webhooks to client companies (`webhooks.rs`) |
+| every **60 seconds** | close UPI collect requests nobody answered in time |
+| every `ANCHOR_INTERVAL_SECS` (default **1 hour**) | record an anchor and **re-verify the whole chain**. A failure turns `/ready` red, sets `bank_chain_valid` to 0 and logs at ERROR level. |
+| every `RECOVERY_INTERVAL_SECS` (default 5 minutes), **only if** `AUTO_RECOVERY=true` | collect owed money from customer balances. Off by default: a policy decision for the bank and its lawyers. |
+
+## Monitoring (`metrics.rs`)
+`GET /metrics` (operator token) answers in the **Prometheus** text format:
+- `bank_http_requests_total{route,status}`: how many requests, per route and status.
+- `bank_events_total{event}`: named events (for example `card_webhook_credited`).
+- `bank_chain_valid`: **1** if the ledger last verified, **0** if not. **Alert on 0.**
+- gauges added by the route (open review items, open receivables, queued and failed webhooks, frozen accounts, suspended clients).
+
+The `ops/` folder (see [operations](o1-operations.md)) holds the alert rules, the Prometheus and Alertmanager settings and Grafana dashboards that read these.
+
+## The types to know
+{{TYPES}}
+
+## Public functions
+{{FUNCTIONS}}
+
+## Everything that can go wrong in this layer
+{{ERRORS}}
+
+## Database tables
+{{TABLES}}
+
+## Tests: the promises this layer keeps
+{{TESTS}}
+
+## How to change it
+- **A new background chore:** add a timer and a branch in `worker.rs`'s `select!` loop, keep the chore **short and safe to repeat** (the server may restart at any time), and document it in the table above.
+- **A new metric:** call `state.metrics.event("name")` where it happens (counter), or add a gauge in `routes/health.rs` `metrics_text`. Add an alert in `ops/alerts.yml` if it matters.
+- **Change what is hashed:** **don't**, unless you are starting a new ledger: every existing block would stop verifying. If you must, add a version marker and keep the old rule for old blocks.
+
+## Common mistakes
+- Treating the chain as a backup. It proves history was not edited; it does not restore it. Backups and the restore drill do that (`scripts/`).
+- Anchoring only inside the bank. Anchors must be **copied outside** to mean anything.
+- Making a chore slow or non-repeatable: the worker must be safe to restart mid-chore.
+
+**Previous:** [Layer 7](b7-rails.md) | **Next:** [Layer 9: The database](b9-database.md)

@@ -1,4 +1,5 @@
 # 4. Customer app walkthrough (Flutter / Dart)
+> **Want more depth?** Each layer has its own detailed page: [the layer pages](layers/README.md).
 
 Repo: `bank-app`. Folder: `lib/` (the app), `test/` (the tests). One code base runs on Android, iOS, web, Windows, macOS and Linux.
 Numbers (files, widgets, decisions, loops, tests): [the code map](02-code-map.md).

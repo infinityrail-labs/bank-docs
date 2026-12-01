@@ -1,4 +1,5 @@
 # 3. Backend walkthrough (Rust)
+> **Want more depth?** Each layer has its own detailed page: [the layer pages](layers/README.md).
 
 Repo: `bank-platform`. Folder: `src/`. About 49 Rust files; exact numbers per file are in [the code map](02-code-map.md).
 Read the layers in the order below. Each layer says **what it is for**, **which files**, **the types to know**, and **what to read first**.

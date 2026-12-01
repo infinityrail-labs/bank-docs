@@ -30,6 +30,7 @@ Start at **[developer/README.md](developer/README.md)**. It is written so that a
 
 | Page | What you get |
 |---|---|
+| **[Every layer, one page each](developer/layers/README.md)** | 8 backend layers, the database, operations, 7 app layers, the web consoles and the SDKs: each explained the same way, with measured numbers |
 | [Big picture](developer/01-big-picture.md) | The pieces, the layers, one request step by step, the six rules |
 | [Code map](developer/02-code-map.md) | **The numbers**: files, lines, functions, types, `if`s, loops, tests, per layer and per file |
 | [Backend walkthrough](developer/03-backend-walkthrough.md) | The Rust service, layer by layer |
@@ -59,6 +60,8 @@ The pictures, videos and three of the handbook pages (code map, database guide, 
 python3 tools/code_stats.py ~/bank-repos > developer/02-code-map.md
 python3 tools/db_doc.py     ~/bank-repos > developer/06-database-guide.md
 python3 tools/api_list.py   ~/bank-repos > developer/09-api-cheatsheet.md
+python3 tools/layer_docs.py ~/bank-repos            # one page per layer
+python3 tools/render_diagrams.py                    # diagrams as pictures (run last)
 ```
 For the pictures and videos:
 ```bash

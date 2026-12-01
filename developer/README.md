@@ -6,10 +6,13 @@ Nothing here assumes you know the jargon. Every new word is explained the first 
 ## Where to start
 | You are... | Read in this order |
 |---|---|
-| **Brand new** (a layman who can read a little code) | [1. Big picture](01-big-picture.md), [Glossary](07-glossary.md), [How the code works (story version)](../guides/how-the-code-works.md), then [2. Code map](02-code-map.md) |
-| **A developer joining the project** | 1, 2, then [3. Backend](03-backend-walkthrough.md), [4. App](04-app-walkthrough.md), [5. Consoles](05-consoles-walkthrough.md), [8. How to change things](08-how-to-change-things.md) |
+| **Brand new** (a layman who can read a little code) | [1. Big picture](01-big-picture.md), [Glossary](07-glossary.md), [How the code works (story version)](../guides/how-the-code-works.md), then the [layer pages](layers/README.md) one at a time |
+| **A developer joining the project** | 1, 2, the [layer pages](layers/README.md) for the area you will work on, then [8. How to change things](08-how-to-change-things.md) |
 | **A developer integrating from outside** (a company's engineer) | [Company tutorial](../guides/tutorial-company.md), [API cheat sheet](09-api-cheatsheet.md), `bank-sdks` |
 | **Checking safety** (a reviewer or auditor) | 1 (the six rules), [6. Database](06-database-guide.md), `bank-platform/docs/CUSTOMER_SECURITY.md`, the "not built" lists |
+
+## Every layer has its own page
+**[developer/layers/README.md](layers/README.md)** explains **each layer separately** (8 backend layers, the database, operations, 7 app layers, the web consoles and the SDKs), each with an everyday picture, a diagram, measured numbers, the files, types and functions, every failure it can raise, the tables it touches, its tests as promises, how to change it and the common mistakes.
 
 ## The pages
 | Page | What it answers |
@@ -31,6 +34,7 @@ Three pages are made by scripts in [`../tools/`](../tools/), so the numbers neve
 python3 tools/code_stats.py ~/bank-repos > developer/02-code-map.md
 python3 tools/db_doc.py     ~/bank-repos > developer/06-database-guide.md
 python3 tools/api_list.py   ~/bank-repos > developer/09-api-cheatsheet.md
+python3 tools/layer_docs.py ~/bank-repos   # one page per layer (hand-written + measured)
 python3 tools/render_diagrams.py          # turns every Mermaid diagram into a PNG picture on its page
 python3 tools/latex_er.py   ~/bank-repos > /dev/null   # refreshes latex/er-diagram.tex
 (cd latex && pdflatex architecture.tex)   # rebuilds the LaTeX picture book

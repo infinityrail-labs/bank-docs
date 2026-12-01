@@ -1,0 +1,121 @@
+# Operations: running it for real (`Dockerfile`, `docker-compose.yml`, `Caddyfile`, `ops/`, `scripts/`, `.github/`)
+
+*Not a code layer: the **machinery around** the code. Files measured on 2026-12-01.*
+
+## In one sentence
+How the program is **built, started, protected, watched, backed up and tested** automatically.
+
+## An everyday picture
+The building around the bank: the **front door** (Caddy: only it faces the street), the **vault door** (the database, not reachable from outside), the **security cameras** (Prometheus, Alertmanager, Grafana), the **nightly courier** that takes copies of the books off-site (backups), and the **building inspector** (CI) who checks every change before it is accepted.
+
+## The pieces
+![The pieces](../../diagrams/layer-o1-operations-01.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
+```mermaid
+flowchart TB
+  Inet["Internet"] --> Caddy["caddy: HTTPS, admin paths limited to your office"]
+  Caddy --> App["app: the Rust service (read-only, non-root)"]
+  App --> DB[("db: PostgreSQL, not published")]
+  subgraph Optional ["--profile ops"]
+    Prom["prometheus"] --> Alert["alertmanager"]
+    Graf["grafana"] --> Prom
+    Back["backup (hourly dump + head file)"]
+  end
+  Prom --> App
+  Back --> DB
+```
+
+</details>
+
+## The files
+**Container and server**
+| File | Lines |
+|---|---:|
+| `Dockerfile` | 31 |
+| File | Lines |
+|---|---:|
+| `docker-compose.yml` | 152 |
+| File | Lines |
+|---|---:|
+| `Caddyfile` | 19 |
+
+**Monitoring (`ops/`)**
+| File | Lines |
+|---|---:|
+| `ops/alertmanager.yml` | 16 |
+| `ops/alerts.yml` | 80 |
+| `ops/grafana/dashboards/bank.json` | 404 |
+| `ops/grafana/provisioning/dashboards/dashboards.yml` | 8 |
+| `ops/grafana/provisioning/datasources/prometheus.yml` | 8 |
+| `ops/prometheus.yml` | 22 |
+
+**Scripts (`scripts/`)**
+| File | Lines |
+|---|---:|
+| `scripts/backup.sh` | 25 |
+| `scripts/backup_health.sh` | 8 |
+| `scripts/backup_loop.sh` | 54 |
+| `scripts/gen-secrets.sh` | 23 |
+| `scripts/publish_anchors.py` | 105 |
+| `scripts/restore_drill.sh` | 32 |
+| `scripts/test_publish_anchors.py` | 37 |
+
+**Automatic checks (CI)**
+| File | Lines |
+|---|---:|
+| `.github/workflows/ci.yml` | 34 |
+
+## The image (`Dockerfile`)
+One build, **two images**:
+- **`app`** (default): a small `debian:bookworm-slim` image with the compiled program, run as a **non-root** user, with a health check (`bank_backend healthcheck`).
+- **`backup`**: PostgreSQL's tools plus the program (for `bank_backend verify`) and the `scripts/` folder.
+
+The build compiles with `--locked` (exact dependency versions from `Cargo.lock`) and copies `ui/` in, because the web consoles are compiled **into** the program.
+
+## The stack (`docker-compose.yml`)
+| Service | Job | Notes |
+|---|---|---|
+| `db` | PostgreSQL 17 | **not published** to the network; only `app` can reach it; data in a named volume |
+| `app` | the Rust service | `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges`; secrets come from **Docker secrets** (`NAME_FILE`), not the environment |
+| `caddy` | the front door | automatic HTTPS certificate; answers `/admin/*`, `/dashboard`, `/metrics`, `/chain`, `/rates/*` only for `ADMIN_ALLOWED_CIDRS` (your office or VPN); everyone else gets a plain `404`; overwrites `X-Forwarded-For` |
+| `prometheus`, `alertmanager`, `grafana`, `backup` | monitoring and backups | optional: `docker compose --profile ops up -d` |
+
+Start: `scripts/gen-secrets.sh && cp .env.example .env && docker compose up -d --build`.
+
+## Monitoring and alerts (`ops/`)
+- **`alerts.yml`**: what should wake someone (critical) and what can wait. Each alert says what to do first, pointing at `docs/RUNBOOK.md`. Examples: `LedgerIntegrityFailed` (`bank_chain_valid == 0`, immediately, a security incident), `BankDown` (the service stops answering for 2 minutes), `HighServerErrorRate`.
+- **`prometheus.yml`**: scrapes `/metrics` from the app.
+- **`alertmanager.yml`**: where alerts go (a webhook address from a secret).
+- **`grafana/`**: a ready-made dashboard (`dashboards/bank.json`) and its data-source setup.
+
+## Backups (`scripts/`)
+| Script | What it does |
+|---|---|
+| `backup.sh` | A consistent dump + a `.head` file (the ledger's last block and hash at that instant) + a checksum. Deletes backups older than 14 days. **Copy them off the machine and encrypt them**: they contain customer data. |
+| `backup_loop.sh`, `backup_health.sh` | Run the backup on a timer inside the `backup` container; report whether the last one is recent. |
+| `restore_drill.sh` | **Proves a backup works.** Restores into a scratch database, runs the integrity check, checks the last block matches the `.head` file, then drops the scratch database. Never touches the live one. Run it weekly. |
+| `publish_anchors.py` | Copies the ledger's anchors **outside** the bank (so history cannot be rewritten unnoticed). |
+| `gen-secrets.sh` | Makes strong random secrets for the first start. |
+
+## Continuous integration (`.github/workflows/ci.yml`)
+Every push runs, on GitHub's servers:
+1. `cargo fmt --check`: formatting.
+2. `cargo clippy --all-targets -- -D warnings`: common mistakes become errors.
+3. `cargo test`: all the tests, against a real PostgreSQL service.
+4. `cargo audit`: known vulnerabilities in dependencies. Two advisories are accepted, with reasons, in `.cargo/audit.toml` (crates that appear in `Cargo.lock` but are never compiled; re-check after upgrading `sqlx`). A **new** advisory fails the build.
+5. `docker build`: the image must build.
+
+The app (`bank-app`) CI runs `flutter analyze`, `flutter test` and a web build, with Flutter **pinned** to 3.47.9 (a newer one can add new warnings by itself). The SDK repo runs the offline tests of each language.
+
+## The runbook
+`docs/RUNBOOK.md` in `bank-platform` is the on-call guide: each alert, what it means and the first action; how to resolve every kind of review item; how to onboard, suspend and rotate a client; the restore drill; secret rotation. The [operator tutorial](../../guides/tutorial-operator.md) is the friendly version.
+
+## Common mistakes
+- Exposing the database port. It is deliberately not published.
+- Keeping backups only on the same machine.
+- Skipping the restore drill. An untested backup may be useless exactly when it is needed.
+- Putting a secret in `docker-compose.yml` instead of a Docker secret.
+
+**Previous:** [Layer 9: The database](b9-database.md) | **Back to** [the developer handbook](../README.md)

@@ -1,0 +1,240 @@
+# Layer 4: Security and records (`auth.rs`, `security.rs`, `ratelimit.rs`, `audit.rs`)
+
+*Backend, layer 4 of 8. Generated numbers were measured on 2026-12-01.*
+
+## In one sentence
+This layer decides **who you are** (passwords, sessions, one-time codes, the MPIN), **slows down guessers** (limits and lockouts), and keeps a **permanent record** of what staff do.
+
+## An everyday picture
+The security guard and the logbook. The guard checks your ID (password), may ask for a second proof (a code from your phone), and for big payments asks for your secret PIN (the MPIN). If someone keeps guessing, the guard stops letting them try. Every staff action is written in a logbook **before** the staff member acts, in ink: the logbook cannot be edited.
+
+## Where it sits
+![Where it sits](../../diagrams/layer-b4-security-01.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
+```mermaid
+flowchart TB
+  H["Layer 2 handlers"] --> A["auth.rs: register, login, sessions"]
+  H --> S["security.rs: two-factor, recovery codes, MPIN"]
+  H --> R["ratelimit.rs: requests per minute"]
+  H --> AU["audit.rs: staff actions, written first"]
+  A --> DB[("users, auth_sessions")]
+  S --> DB2[("users, recovery_codes, mfa_challenges")]
+  AU --> DB3[("admin_audit (append-only)")]
+```
+
+</details>
+
+## The numbers
+| Measure | Number |
+|---|---:|
+| Files | 4 |
+| Lines in total | 1,179 |
+| Lines of real code | 975 |
+| Lines of comments (explanations) | 85 |
+| Functions | 44 |
+| Functions that wait (`async`) | 21 |
+| Decisions: `if` | 30 |
+| Decisions: `match` blocks, with their branches | 8, 21 branches |
+| Loops (`for` + `while` + `loop`) | 5 |
+| Hidden loops (`.map`, `.filter`, ...) | 18 |
+| Types you can create | 8 |
+| Database questions (`sqlx::query`) | 36 |
+| Automated tests | 24 |
+| Deepest `{ }` nesting in any file | 4 |
+| Longest functions | `verify_mpin` (34 lines); `login_step` (33 lines); `two_factor_enable` (31 lines) |
+
+## The files
+| File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
+|---|---:|---:|---:|---:|---:|---|
+| `src/audit.rs` | 95 | 3 | 0 | 1 | 2 | The audit log: a permanent record of everything an administrator does. |
+| `src/auth.rs` | 356 | 18 | 7 | 0 | 9 | Customer login: register, log in, check a token, log out. |
+| `src/ratelimit.rs` | 101 | 3 | 5 | 0 | 4 | A simple per-client request limiter: "at most N requests per minute per bucket". |
+| `src/security.rs` | 627 | 20 | 18 | 4 | 9 | Extra sign-in and payment safety for customers: two-factor codes and the MPIN. |
+
+## Passwords and sessions (`auth.rs`)
+- **Passwords** are never stored. Only an **Argon2id** hash is (a deliberately slow scramble: guessing billions per second is impossible even for someone who steals the database). Length rule: 12 to 128 characters (`WeakPassword` otherwise).
+- **Sessions:** logging in creates a random 256-bit token (from the operating system's random source). The server stores only its **SHA-256 fingerprint**, so a stolen database cannot be used to log in. A session lasts 12 hours (`SESSION_SECS`).
+- **Guessing is slowed down:** 5 wrong passwords for one email within 15 minutes locks that email for the rest of the window (`TooManyAttempts`, even for the right password).
+- **No user enumeration:** an unknown email still runs a full password check against a dummy hash, so it takes as long as a wrong password. Nobody can tell "no such email" from "wrong password" by timing, and both answer the same words: "wrong email or password".
+- Password hashing is slow on purpose, so it runs in `spawn_blocking`, off the main thread, to keep the server responsive.
+
+`login_step` has the exact order of events (the plain-words list above it matches the code):
+1. Locked out? Refuse.
+2. Look the person up; verify the password (or the dummy hash).
+3. Wrong: count the failure, answer `InvalidCredentials`.
+4. Right and two-factor **on**: create a 5-minute challenge and answer "a code is needed" (**no session yet**).
+5. Right and two-factor **off**: create the session.
+
+## Two-factor and the MPIN (`security.rs`)
+| Feature | How it works | Limits |
+|---|---|---|
+| **Two-factor (TOTP, RFC 6238)** | A secret (20 random bytes, shown as base32 and as an `otpauth://` link) goes into an authenticator app. The code is the first 6 digits of an HMAC-SHA1 of the current 30-second step. The server accepts the previous, current or next step (clock drift). | Each step's code works **once**: the database remembers `totp_last_step`. The pending ticket lives 5 minutes and dies after 5 wrong codes. |
+| **Recovery codes** | Ten random codes, shown once, stored only as SHA-256 hashes; each works once instead of a code. | Cleared when two-factor is turned off. |
+| **MPIN** | 6 digits, stored as an Argon2id hash. Obvious ones (`123456`, `000000`, `121212`, ascending or descending runs) are refused. Required for transfers and withdrawals once set. | 5 wrong tries lock it for 30 minutes. The count and the lock time are in the **database**, so restarting the server does not reset them. |
+| **Sign out everywhere** | Deletes every session of the customer. | - |
+
+*How the code is checked* (in `check_second_factor`): a TOTP match must also be **newer** than the last accepted step (`UPDATE ... WHERE totp_last_step < $2` must change exactly one row), otherwise it is refused. A recovery code works only if marking it used (`UPDATE ... WHERE used_at IS NULL`) changes exactly one row. That "exactly one row" trick is what makes each code single-use even if two requests arrive at the same instant.
+
+**Honest limits** (also in `docs/CUSTOMER_SECURITY.md`): a 6-digit PIN is weak on its own; the lockout is what protects it. TOTP secrets are stored as text in the database, not encrypted per column. Password reset by email, SMS codes and biometric unlock are **not built**.
+
+## Rate limiting (`ratelimit.rs`)
+A tiny in-memory counter: for each (caller, bucket) it counts requests in the current 60-second window and answers "wait N seconds" when the limit is reached. Memory is bounded (at most 50,000 tracked pairs; old ones are dropped). It is **per server process**: if you run several copies behind a load balancer, limit at the proxy as well. The buckets and numbers are in [layer 2](b2-http.md).
+
+## The audit log (`audit.rs`)
+Three rules, all visible in the code:
+1. **Written before the action.** `audited(...)` is called first; if writing the entry fails, the action does not happen.
+2. **Append-only.** The `admin_audit` table refuses `UPDATE` and `DELETE` (a database trigger), so history cannot be edited.
+3. **No secrets.** The "who" is `admin:` plus the first 8 hex characters of the SHA-256 of the admin token. Enough to tell tokens apart after a rotation, useless to an attacker.
+
+## The types to know
+**`src/audit.rs`**
+
+- `struct AuditEntry`
+
+**`src/auth.rs`**
+
+- `struct User`
+- `enum LoginOutcome`: What a correct password leads to: a session, or (when two-factor is on) a short-lived challenge.
+- `struct LoginResult`
+- `struct Auth`
+
+**`src/ratelimit.rs`**
+
+- `struct RateLimiter`
+
+**`src/security.rs`**
+
+- `struct TwoFactorSetup`
+- `struct SecurityStatus`
+
+
+## Public functions
+**`src/audit.rs`**
+
+- `fn actor_for(token: &str) -> String`: Who is acting.
+- `async fn record(pool: &PgPool, actor: &str, action: &str, target: &str, detail: serde_json::Value) -> Result<(), BankError>`
+- `async fn recent(pool: &PgPool, limit: i64) -> Result<Vec<AuditEntry>, BankError>`: The newest entries first.
+
+**`src/auth.rs`**
+
+- `fn new(pool: PgPool) -> Result<Auth, BankError>`
+- `async fn register(&self, email: &str, password: &str, now: u64) -> Result<User, BankError>`
+- `async fn login(&self, email: &str, password: &str, now: u64) -> Result<LoginResult, BankError>`: Password login for people without two-factor.
+- `async fn login_step(&self, email: &str, password: &str, now: u64) -> Result<LoginOutcome, BankError>`: Check the password.
+- `async fn start_session(&self, user_id: Uuid, now: u64) -> Result<LoginResult, BankError>`
+- `async fn logout_all(&self, user_id: Uuid) -> Result<(), BankError>`: Sign out everywhere: every session of this person ends.
+- `async fn authenticate(&self, token: &str, now: u64) -> Result<Uuid, BankError>`: Who does this token belong to?
+- `async fn logout(&self, token: &str) -> Result<(), BankError>`
+- `async fn user(&self, id: Uuid) -> Result<User, BankError>`
+- `fn hash_password(password: &str) -> Result<String, BankError>`
+- `fn verify_password(password: &str, hash: &str) -> bool`
+- `fn new_token() -> String`: 256 random bits from the operating system, as hex.
+- `fn token_hash(token: &str) -> String`
+
+**`src/ratelimit.rs`**
+
+- `fn new() -> RateLimiter`
+- `fn check(&self, client: &str, bucket: &'static str, max: u32, now: u64) -> Result<(), u64>`: Count one request.
+- `fn bucket_for(path: &str) -> Option<(&'static str, u32)>`: Which bucket a path belongs to, and how many requests per minute it allows.
+
+**`src/security.rs`**
+
+- `fn base32_encode(bytes: &[u8]) -> String`
+- `fn base32_decode(text: &str) -> Option<Vec<u8>>`
+- `fn totp_code(secret: &[u8], step: u64, digits: u32) -> String`: The code for one 30-second step.
+- `fn match_step(secret: &[u8], code: &str, now: u64) -> Option<u64>`: Which step (if any) a typed code matches, allowing one step either side for clock drift.
+- `fn mpin_is_acceptable(mpin: &str) -> bool`: 6 digits, and not an easy guess.
+- `async fn security_status(&self, user_id: Uuid) -> Result<SecurityStatus, BankError>`
+- `async fn two_factor_setup(&self, user_id: Uuid) -> Result<TwoFactorSetup, BankError>`: Step 1: make a secret.
+- `async fn two_factor_enable(&self, user_id: Uuid, code: &str, now: u64) -> Result<Vec<String>, BankError>`: Step 2: prove the app works by typing a code.
+- `async fn two_factor_disable(&self, user_id: Uuid, password: &str, code: &str, now: u64) -> Result<(), BankError>`: Turning it off needs the password AND a current code (or a recovery code).
+- `async fn start_challenge(&self, user_id: Uuid, now: u64) -> Result<LoginOutcome, BankError>`
+- `async fn login_two_factor(&self, mfa_token: &str, code: &str, now: u64) -> Result<LoginResult, BankError>`: Finish a sign-in that needed a code.
+- `async fn set_mpin(&self, user_id: Uuid, password: &str, mpin: &str) -> Result<(), BankError>`: Set or change the MPIN.
+- `async fn verify_mpin(&self, user_id: Uuid, mpin: &str, now: u64) -> Result<(), BankError>`: Check an MPIN, counting wrong tries.
+- `async fn require_mpin(&self, user_id: Uuid, mpin: Option<&str>, now: u64) -> Result<(), BankError>`: For actions that move money: fine if no MPIN is set, otherwise the right one must be sent.
+
+
+## Everything that can go wrong in this layer
+| Failure | What the person reads | HTTP | Raised how often, in which files |
+|---|---|---:|---|
+| `Internal` | internal error | 500 | 8: `auth.rs`, `security.rs` |
+| `Unauthenticated` | login required | 401 | 8: `auth.rs`, `security.rs` |
+| `InvalidCode` | wrong or expired code | 401 | 4: `security.rs` |
+| `InvalidCredentials` | wrong email or password | 401 | 3: `auth.rs`, `security.rs` |
+| `TooManyAttempts` | too many failed attempts, try again later | 429 | 3: `auth.rs`, `security.rs` |
+| `TwoFactorAlreadyOn` | two-factor sign-in is already on | 409 | 2: `security.rs` |
+| `MpinRequired` | your MPIN is required for this action | 403 | 2: `security.rs` |
+| `MpinLocked` | MPIN locked after too many wrong tries, try again later | 429 | 2: `security.rs` |
+| `WeakPassword` | password must be 12 to 128 characters | 400 | 1: `auth.rs` |
+| `EmailTaken` | an account with this email already exists | 409 | 1: `auth.rs` |
+| `MfaRequired` | a one-time code is required to finish signing in | 401 | 1: `auth.rs` |
+| `InvalidEmail` | invalid email address | 400 | 1: `auth.rs` |
+| `TwoFactorNotSetUp` | start two-factor setup first | 409 | 1: `security.rs` |
+| `WeakMpin` | MPIN must be 6 digits and not an obvious pattern like 123456 or 000000 | 400 | 1: `security.rs` |
+| `WrongMpin` | wrong MPIN | 403 | 1: `security.rs` |
+
+## Database tables
+| Table | Queries | Files |
+|---|---:|---|
+| `users` | 18 | `auth.rs`, `security.rs` |
+| `mfa_challenges` | 6 | `security.rs` |
+| `auth_sessions` | 5 | `auth.rs` |
+| `recovery_codes` | 5 | `security.rs` |
+| `admin_audit` | 2 | `audit.rs` |
+
+What each table holds: [the database guide](../06-database-guide.md).
+
+## Tests: the promises this layer keeps
+**`src/audit.rs`** (2)
+
+- The actor name never contains the token
+- Entries are kept newest first and cannot be changed
+
+**`src/auth.rs`** (9)
+
+- Emails are cleaned and checked
+- Passwords hash and verify
+- Tokens are long and different
+- Register login authenticate logout
+- Token expires
+- Unknown tokens are refused
+- Weak password and duplicate email are refused
+- Wrong password and unknown email look the same
+- Repeated failures lock the email for a while
+
+**`src/ratelimit.rs`** (4)
+
+- Allows up to the limit then says how long to wait
+- Clients and buckets are counted separately
+- The window resets
+- Buckets for paths
+
+**`src/security.rs`** (9)
+
+- Matches the rfc 6238 test vectors
+- Base32 round trips
+- Codes allow one step of clock drift and nothing else
+- Easy mpins are refused
+- Two factor full flow setup login and one time codes
+- Recovery codes work once and a challenge expires or locks
+- Turning two factor off needs password and a code
+- Mpin is optional then required then locks after five wrong tries
+- Logout all ends every session
+
+
+The two-factor and MPIN tests include the official **RFC 6238 test vectors**, so the code generator is checked against the standard, not against itself.
+
+## How to change it
+- **Change a limit** (lockout length, tries): the constants at the top of `auth.rs` and `security.rs`. Change the matching test with it.
+- **Add a new proof** (say, SMS codes): put it in `security.rs` beside TOTP, reuse the "challenge ticket" pattern from `login_step`, add a table for it in a **new** migration, and give it its own tries limit. Do not skip the "exactly one row" single-use trick.
+- **Protect another action with the MPIN:** call `state.auth.require_mpin(user.id, body.mpin.as_deref(), now_secs()).await?` at the top of the handler (as `transfer` does) and add an `mpin` field to the request struct.
+
+## Common mistakes
+- Comparing secrets with `==`. Use a constant-time comparison (`upi::constant_time_eq`) for tokens.
+- Counting failures only in memory. For anything an attacker would restart the server to reset, keep the count in the database (as the MPIN does).
+- Logging a token or password. Logs may be read by many people. Only fingerprints go in logs and in the audit log.
+
+**Previous:** [Layer 3](b3-rules.md) | **Next:** [Layer 5: Money in](b5-money-in.md)

@@ -44,6 +44,7 @@ The pretend bank answers according to the UPI address:
 | `@fail` | the bank refuses; money goes back to the account | `failed` |
 | `@pending` | accepted, final answer later | `processing` |
 | `@timeout` | no answer at all | `review` |
+| `@down` | the pretend bank could not be reached and **nothing was sent** (safe to try another bank) | `failed` (the money returns) |
 
 Try each one. For a `processing` payout, finish it yourself: `POST /v1/sandbox/payouts/<id>/settle` or `/fail`.
 

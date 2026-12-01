@@ -11,9 +11,9 @@
 | | Backend (Rust) | Customer app (Dart) | Web consoles (JavaScript) |
 |---|---:|---:|---:|
 | Files | 49 | 45 | 3 |
-| Lines in total | 12,923 | 7,102 | 811 |
+| Lines in total | 12,925 | 7,102 | 811 |
 | Lines of real code | 10,710 | 6,285 | 732 |
-| Lines of comments (explanations) | 1,057 | 193 | 12 |
+| Lines of comments (explanations) | 1,059 | 193 | 12 |
 | Functions | 409 | 283 | 247 |
 | of which wait for something (async) | 268 | 124 | - |
 | Decisions: `if` | 235 | 168 | 44 |
@@ -226,7 +226,7 @@ Long functions hide the most surprises. These are the 12 longest in the backend.
 
 | Function | File | Starts at line | Length (lines) |
 |---|---|---:|---:|
-| `main` | `src/main.rs` | 181 | 129 |
+| `main` | `src/main.rs` | 183 | 129 |
 | `create_payout` | `src/tenant/payouts.rs` | 81 | 118 |
 | `discrepancies` | `src/cards/settlement.rs` | 93 | 114 |
 | `transfer` | `src/bank.rs` | 260 | 112 |

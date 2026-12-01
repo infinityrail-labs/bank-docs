@@ -1,4 +1,5 @@
 # 5. Web consoles walkthrough (plain JavaScript)
+> **Want more depth?** Each layer has its own detailed page: [the layer pages](layers/README.md).
 
 Repo: `bank-platform`, folder `ui/`. Two web pages served by the backend itself (`src/ui.rs`):
 
