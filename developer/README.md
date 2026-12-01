@@ -11,6 +11,8 @@ Nothing here assumes you know the jargon. Every new word is explained the first 
 | **A developer integrating from outside** (a company's engineer) | [Company tutorial](../guides/tutorial-company.md), [API cheat sheet](09-api-cheatsheet.md), `bank-sdks` |
 | **Checking safety** (a reviewer or auditor) | 1 (the six rules), [6. Database](06-database-guide.md), `bank-platform/docs/CUSTOMER_SECURITY.md`, the "not built" lists |
 
+**New to all this? Start with [Ramu, Somu and Hari](../guides/ramu-somu-hari.md):** ten short stories about a customer, a shopkeeper and a bank clerk.
+
 ## Every layer has its own page
 **[developer/layers/README.md](layers/README.md)** explains **each layer separately** (8 backend layers, the database, operations, 7 app layers, the web consoles and the SDKs), each with an everyday picture, a diagram, measured numbers, the files, types and functions, every failure it can raise, the tables it touches, its tests as promises, how to change it and the common mistakes.
 

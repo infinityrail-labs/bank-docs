@@ -8,6 +8,11 @@ This layer keeps the bank **honest** (a tamper-evident ledger that shows if hist
 ## An everyday picture
 A ledger book where every page is **stamped with a fingerprint of the page before it**: tear out or change a page and every later stamp stops matching. Plus a night-shift crew that does the chores on a timer (send messages, tidy up, re-check the book), and a dashboard on the wall with dials.
 
+## Ramu, Somu and Hari
+Every ledger page carries the fingerprint of the page before it. If Hari tried to change an old page, every later fingerprint would stop matching, and the night crew's hourly check would ring the alarm. A copy of the newest fingerprint is kept outside the bank.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 9 and 10.*
+
 ## Where it sits
 ```mermaid
 flowchart TB

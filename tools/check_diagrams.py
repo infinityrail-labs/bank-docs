@@ -3,7 +3,7 @@ Needs: pip install playwright, Google Chrome, and internet (it loads the Mermaid
 import re, json, glob
 from playwright.sync_api import sync_playwright
 blocks=[]
-for f in sorted(glob.glob('developer/*.md') + glob.glob('developer/layers/*.md')):
+for f in sorted(glob.glob('developer/*.md') + glob.glob('developer/layers/*.md') + ['guides/ramu-somu-hari.md']):
     for i,m in enumerate(re.findall(r"```mermaid\n(.*?)```", open(f).read(), re.S)):
         blocks.append((f"{f}#{i+1}", m))
 html = "<html><body><script type='module'>import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs'; mermaid.initialize({startOnLoad:false}); window.mm = mermaid; window.ready = true;</script></body></html>"

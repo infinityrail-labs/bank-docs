@@ -24,6 +24,10 @@ Banking software you can hand to other companies, plus a customer app on every p
 | [Developer handbook](pdf/infinity-rail-developer-handbook.pdf) | ~200 pages: big picture, **every layer**, the database, glossary, recipes, all 100 endpoints, the code numbers |
 | [Tutorials](pdf/infinity-rail-tutorials.pdf) | ~30 pages: customers, companies, bank staff |
 | [Architecture picture book (LaTeX)](latex/architecture.pdf) | 15 pages of diagrams drawn in TikZ |
+| [Ramu, Somu and Hari (LaTeX)](latex/layman-stories.pdf) | 12 pages: the bank as ten stories with pictures |
+
+## The bank for a layman: Ramu, Somu and Hari
+Ten short stories with three people: **Ramu** (a customer), **Somu** (a shopkeeper whose computer uses the bank's API) and **Hari** (the bank's clerk). Each has a picture, the steps in plain words, what it teaches and where to read the code. [Read the stories](guides/ramu-somu-hari.md) or the [LaTeX / PDF picture book](latex/layman-stories.pdf).
 
 ## Learn how to use it (tutorials)
 | Tutorial | For | Time |
@@ -67,6 +71,7 @@ The pictures, videos and three of the handbook pages (code map, database guide, 
 python3 tools/code_stats.py ~/bank-repos > developer/02-code-map.md
 python3 tools/db_doc.py     ~/bank-repos > developer/06-database-guide.md
 python3 tools/api_list.py   ~/bank-repos > developer/09-api-cheatsheet.md
+python3 tools/stories.py                            # the Ramu, Somu and Hari stories (Markdown and LaTeX)
 python3 tools/layer_docs.py ~/bank-repos            # one page per layer
 python3 tools/render_diagrams.py                    # diagrams as pictures
 python3 tools/make_pdf.py                           # the two PDF books (run last)

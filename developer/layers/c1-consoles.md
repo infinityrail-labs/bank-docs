@@ -8,6 +8,11 @@ Two web pages, **built into the backend program**, that let **bank staff** run t
 ## An everyday picture
 Two control rooms in the same building. One is for the bank's own staff (all clients, all alarms). The other is a window for a single client company showing only its own part of the building.
 
+## Ramu, Somu and Hari
+Hari sits at the operator console and decides about the stuck payout. Somu's team has its own window, the client portal, showing only Somu's part of the building. Both are built so that nothing the server sends can turn into a trick.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 6.*
+
 ## Where it sits
 ![Where it sits](../../diagrams/layer-c1-consoles-01.png)
 

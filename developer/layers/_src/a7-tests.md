@@ -8,6 +8,11 @@ The tests are the **promises** the app keeps, written as code that runs in secon
 ## An everyday picture
 A **flight simulator**. Pilots (developers) can practise every emergency (bank down, wrong MPIN, dropped connection) without a real plane, and the simulator tells them exactly what the controls did.
 
+## Ramu, Somu and Hari
+Before a new version reaches the real Ramu, a robot Ramu uses a pretend bank: it signs in, sends money, taps twice, drops the signal, types a wrong PIN. If anything surprises the robot, the new version does not go out.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 2 and 4.*
+
 ## Where it sits
 ```mermaid
 flowchart TB

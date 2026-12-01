@@ -8,6 +8,11 @@ This layer **speaks HTTP**: it reads a request, finds out **who is calling**, ha
 ## An everyday picture
 The reception desk of a bank. The receptionist does **not** move money. They check your ID, take your form, give it to the right clerk, and hand you back the clerk's answer. If the clerk says no, the receptionist reads the reason out in plain words.
 
+## Ramu, Somu and Hari
+When Ramu taps Send, the first person he meets is the receptionist. She checks who he is, passes his slip to the right clerk, and reads the clerk's answer back in plain words. When Somu's shop computer calls the bank it meets the same reception desk, showing a key instead of a pass.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 1 and 2.*
+
 ## Where it sits
 ```mermaid
 flowchart TB

@@ -8,6 +8,11 @@
 ## An everyday picture
 The **doorman**: when you arrive he checks whether you are expected (a saved session), whether you must show your PIN first (the lock), and sends you to the right room.
 
+## Ramu, Somu and Hari
+The doorman: when Ramu opens the app, he checks whether Ramu is expected (a saved pass), and if Ramu set a secret PIN, asks for it before showing anything.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 4.*
+
 ## The numbers
 {{STATS}}
 

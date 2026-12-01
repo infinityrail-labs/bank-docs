@@ -8,6 +8,11 @@ Screens are what the person **sees and taps**. They draw data from `AppState`, c
 ## An everyday picture
 The **counter** where customers stand. The clerk behind it (the server) makes every decision. The counter only has forms, buttons and displays, laid out nicely.
 
+## Ramu, Somu and Hari
+The counter where Ramu stands: sign in, Home, Send, Add money, Settings. The clerk behind it (the bank) makes every decision. The counter only has forms, buttons and displays.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 1, 2, 3 and 4.*
+
 ## The screens and how they connect
 ![The screens and how they connect](../../diagrams/layer-a4-screens-01.png)
 

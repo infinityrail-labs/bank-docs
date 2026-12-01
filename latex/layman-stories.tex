@@ -1,0 +1,28 @@
+% Ramu, Somu and Hari: the bank for a layman. The stories come from tools/stories.py (python3 tools/stories.py),
+% which writes stories-body.tex. Build:  python3 ../tools/stories.py && pdflatex layman-stories.tex
+\documentclass[10pt]{article}
+\input{preamble}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+\thispagestyle{empty}
+\vspace*{18mm}
+{\Huge\bfseries Ramu, Somu and Hari\par}
+\vspace{3mm}{\LARGE The bank, explained for a layman\par}
+\vspace{10mm}
+{\large Three people appear in every story:\par}
+\vspace{4mm}
+\begin{tabular}{@{}p{26mm}p{105mm}p{90mm}@{}}
+\textbf{\color{teal}Ramu} & an ordinary customer with the phone app & the Flutter app and the customer endpoints\\[2mm]
+\textbf{\color{violet}Somu} & a shopkeeper whose shop's computer uses the bank through the API & a \emph{tenant} (client company): API keys, payouts, webhooks\\[2mm]
+\textbf{\color{fuchsia}Hari} & the bank's clerk: the cashier who moves money, and the staff member at the operator console & the banking rules (layer 3) and the operator console\\
+\end{tabular}
+\vspace{8mm}
+
+{\large\textbf{Remember: Ramu is the customer, Somu is the company, Hari is the bank clerk.}\par}
+\vspace{6mm}
+Each story has a picture, then the same steps in plain words, then what it teaches and where to read the code. No banking or programming knowledge is needed. No real bank is connected: live mode moves no money.
+\vfill
+{\small The same stories are in \texttt{guides/ramu-somu-hari.md}. Both come from one source, \texttt{tools/stories.py}.}
+\input{stories-body}
+\end{document}

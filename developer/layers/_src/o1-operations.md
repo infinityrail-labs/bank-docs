@@ -8,6 +8,11 @@ How the program is **built, started, protected, watched, backed up and tested** 
 ## An everyday picture
 The building around the bank: the **front door** (Caddy: only it faces the street), the **vault door** (the database, not reachable from outside), the **security cameras** (Prometheus, Alertmanager, Grafana), the **nightly courier** that takes copies of the books off-site (backups), and the **building inspector** (CI) who checks every change before it is accepted.
 
+## Ramu, Somu and Hari
+The building around the bank: one front door facing the street, a vault nobody outside can reach, cameras and dials on the wall, a nightly courier carrying copies of the books off-site, and an inspector who checks every change before it is accepted. Hari reads the runbook when an alarm rings.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 10.*
+
 ## The pieces
 ```mermaid
 flowchart TB

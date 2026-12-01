@@ -15,7 +15,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = sorted((ROOT / "developer").glob("*.md")) + sorted((ROOT / "developer" / "layers").glob("*.md"))  # not _src: those are templates
+PAGES = sorted((ROOT / "developer").glob("*.md")) + sorted((ROOT / "developer" / "layers").glob("*.md")) + [ROOT / "guides" / "ramu-somu-hari.md"]  # not _src: those are templates
 OUT = ROOT / "diagrams"
 MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.esm.min.mjs"
 
@@ -49,7 +49,7 @@ def main():
                 nonlocal n, done
                 n += 1
                 source = m.group(1)
-                name = f"{md.stem}-{n:02d}" if md.parent.name != "layers" else f"layer-{md.stem}-{n:02d}"
+                name = f"layer-{md.stem}-{n:02d}" if md.parent.name == "layers" else (f"story-{n:02d}" if md.stem == "ramu-somu-hari" else f"{md.stem}-{n:02d}")
                 svg = page.evaluate("async ([id, s]) => (await window.mm.render(id, s)).svg", [f"d{n}", source])
                 page.evaluate("(svg) => { const s = document.getElementById('stage'); s.innerHTML = svg; }", svg)
                 (OUT / f"{name}.svg").write_text(svg)

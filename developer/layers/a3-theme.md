@@ -8,6 +8,11 @@ The theme layer is the app's **style book**: named colours, sizes and shapes def
 ## An everyday picture
 A brand guidelines booklet. Nobody on the team writes "make this a purplish colour"; they write "use the **success** colour" and the booklet says what that is in light mode and in dark mode. Change the booklet and the whole app changes.
 
+## Ramu, Somu and Hari
+Ramu checks his balance at night. The app follows his phone and switches to dark, with every colour chosen so he can read it. One style book decides every colour, so the whole app changes together.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 1 to 4 (you can see these pieces in action there).*
+
 ## Where it sits
 ![Where it sits](../../diagrams/layer-a3-theme-01.png)
 

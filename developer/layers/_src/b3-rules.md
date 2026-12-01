@@ -8,6 +8,11 @@ The cashier layer is where **money actually changes**: every deposit, withdrawal
 ## An everyday picture
 A cashier behind glass. Before touching your money they (1) check the request makes sense, (2) check whether they already handled this exact slip, (3) lock the two accounts so nobody else can touch them, (4) check the rules (is it frozen? over the limit? enough money?), (5) convert currency if needed, (6) move the money, write it in the ledger, and stamp a receipt. If anything is wrong at any point, they tear up the whole slip: **nothing** has changed.
 
+## Ramu, Somu and Hari
+Hari is the cashier. When Ramu sends Rs 1,500 to Somu, Hari locks both accounts, checks the rules, moves the money, writes it in the ledger and keeps a receipt, all on one page. If anything is wrong, he tears up the whole page. If Ramu taps Send twice, Hari recognises the same slip and gives back the old receipt.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 2.*
+
 ## Where it sits
 ```mermaid
 flowchart TB

@@ -8,6 +8,11 @@ This layer lets **other companies** ("tenants" or "clients") use the bank throug
 ## An everyday picture
 A bank that rents out banking to businesses. Each business gets its own **sealed office**: it can see and spend only its own customers' money. It gets keys to the office (API keys, one set for a play-money **test** wing, one for the real **live** wing). When it asks the bank to pay someone, the bank first **sets the money aside**, then asks the road to the other bank, and phones the business back with the result.
 
+## Ramu, Somu and Hari
+Somu's shop is a tenant. He has his own sealed office with a play-money wing (test) and a real-money wing (live). When his computer asks the bank to pay a customer, Hari sets the money aside first, asks the other bank, and phones Somu back with a sealed message that is never lost.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 5, 7 and 8.*
+
 ## Where it sits
 ![Where it sits](../../diagrams/layer-b6-platform-01.png)
 

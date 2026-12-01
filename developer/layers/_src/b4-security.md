@@ -8,6 +8,11 @@ This layer decides **who you are** (passwords, sessions, one-time codes, the MPI
 ## An everyday picture
 The security guard and the logbook. The guard checks your ID (password), may ask for a second proof (a code from your phone), and for big payments asks for your secret PIN (the MPIN). If someone keeps guessing, the guard stops letting them try. Every staff action is written in a logbook **before** the staff member acts, in ink: the logbook cannot be edited.
 
+## Ramu, Somu and Hari
+The guard asks Ramu for his password, then (if Ramu turned it on) for a 6-digit code from his phone, and for his secret PIN before a payment. If someone keeps guessing, the guard stops letting them try. Hari's every action is written in a logbook that nobody can edit, before he acts.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 1, 4 and 6.*
+
 ## Where it sits
 ```mermaid
 flowchart TB

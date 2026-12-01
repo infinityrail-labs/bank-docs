@@ -8,6 +8,11 @@ This layer is the **only place** in the app that talks to the server: every requ
 ## An everyday picture
 The app's **telephone operator**. Screens say "please get me the accounts" or "please send this money". The operator dials the bank, adds the caller's ID (the session token), waits a limited time for an answer, translates the bank's reply into something the app understands, and if the line fails says in plain words what went wrong.
 
+## Ramu, Somu and Hari
+Ramu's app has a telephone operator. Screens say "send this money"; the operator dials the bank, adds Ramu's pass, waits a limited time, and if the line drops says so in plain words. When Ramu taps twice, the operator uses the same unique code both times, so the bank pays once.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 2.*
+
 ## Where it sits
 ![Where it sits](../../diagrams/layer-a1-api-01.png)
 

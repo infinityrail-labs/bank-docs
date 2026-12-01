@@ -8,6 +8,11 @@ Three small libraries that let a **company's server** use the bank's API in a fe
 ## An everyday picture
 A **pre-printed form pad** for dealing with the bank. Instead of working out how to phrase every request, the company's developer fills in a few boxes. The form already includes the safety stamps (the idempotency key, the signature check).
 
+## Ramu, Somu and Hari
+Somu's developer does not write every request by hand. The SDK is a pre-printed form pad: fill in a few boxes, and the safety stamps (the unique code, the seal check on the phone call back) are already there.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 5 and 7.*
+
 ## Where it sits
 ```mermaid
 flowchart LR

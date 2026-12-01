@@ -8,6 +8,11 @@ The start-up layer turns **settings** into a **running server**, and **refuses t
 ## An everyday picture
 Opening a bank branch in the morning: unlock the doors (listen on a port), check the vault is intact (verify the ledger), switch on the lights you were told to (optional features like UPI and cards), and put staff at their posts (background jobs). If the vault is damaged, the branch does **not** open.
 
+## Ramu, Somu and Hari
+Every morning Hari opens the branch. Before he unlocks the door he checks the vault: if even one page of the ledger has been tampered with, he does not open at all. Ramu never sees this, but it is the reason he can trust the app with his money.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 9 and 10.*
+
 ## Where it sits
 ```mermaid
 flowchart TB

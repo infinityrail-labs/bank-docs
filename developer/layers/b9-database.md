@@ -8,6 +8,11 @@ PostgreSQL **keeps every record**, and many of the bank's safety rules are enfor
 ## An everyday picture
 A set of filing cabinets with **rules built into the drawers**: a drawer that physically will not accept a negative balance, will not let anyone pull out or alter a ledger page, and will not accept the same bank reference twice. The staff (the code) work faster knowing the cabinets protect them from mistakes.
 
+## Ramu, Somu and Hari
+The filing cabinets have rules built into the drawers: one will not take a negative balance, another will not let anyone change a ledger page, another will not take the same bank reference twice. Hari works faster because the cabinets protect him from his own slips.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 9.*
+
 ## The numbers
 | Migration | Tables | Indexes | Rules (`CHECK`) | Links (`REFERENCES`) | `UNIQUE` | Triggers | Lines |
 |---|---:|---:|---:|---:|---:|---:|---:|

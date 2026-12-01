@@ -8,6 +8,11 @@ A **rail** is a road money travels on between banks (**UPI, IMPS, NEFT, RTGS**).
 ## An everyday picture
 The platform does not care *which* courier company carries a parcel, only that every courier answers the same few questions: "delivered", "accepted, will confirm later", "refused", "never picked up", or "no idea what happened". Each real bank connection is an **adapter** that translates one bank's own language into those answers. In test mode the only courier is a **simulator** that answers on demand.
 
+## Ramu, Somu and Hari
+A rail is the road from our bank to another bank. Hari does not care which courier carries the parcel, only that every courier answers with one of five honest answers: delivered, accepted, refused, never picked up, or no idea. In the play wing, a pretend bank answers on demand, so Somu can practise safely.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 5 and 8.*
+
 ## Where it sits
 ![Where it sits](../../diagrams/layer-b7-rails-01.png)
 

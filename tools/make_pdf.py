@@ -22,13 +22,13 @@ L = D / "layers"
 G = ROOT / "guides"
 
 HANDBOOK = [
-    D / "README.md", D / "01-big-picture.md", D / "10-architecture-diagrams.md",
+    D / "README.md", G / "ramu-somu-hari.md", D / "01-big-picture.md", D / "10-architecture-diagrams.md",
     L / "README.md", *(L / f"{n}.md" for n in ["b1-startup", "b2-http", "b3-rules", "b4-security", "b5-money-in", "b6-platform", "b7-rails", "b8-integrity", "b9-database", "o1-operations",
                                                 "a1-api", "a2-state", "a3-theme", "a4-screens", "a5-widgets", "a6-startup", "a7-tests", "c1-consoles", "s1-sdks"]),
     D / "03-backend-walkthrough.md", D / "04-app-walkthrough.md", D / "05-consoles-walkthrough.md",
     D / "06-database-guide.md", D / "07-glossary.md", D / "08-how-to-change-things.md", D / "09-api-cheatsheet.md", D / "02-code-map.md",
 ]
-TUTORIALS = [G / "tutorial-customer.md", G / "tutorial-company.md", G / "tutorial-operator.md", G / "customer-app.md", G / "client-integration.md", G / "operator-console.md", G / "how-the-code-works.md"]
+TUTORIALS = [G / "ramu-somu-hari.md", G / "tutorial-customer.md", G / "tutorial-company.md", G / "tutorial-operator.md", G / "customer-app.md", G / "client-integration.md", G / "operator-console.md", G / "how-the-code-works.md"]
 
 CSS = """
 @page { size: A4; margin: 16mm 15mm 18mm 15mm; }

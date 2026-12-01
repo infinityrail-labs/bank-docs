@@ -8,6 +8,11 @@ This layer brings money **into** a customer's account from **UPI** and **cards**
 ## An everyday picture
 The mailroom for incoming money. A payment slip arrives from a bank or a card company. The mailroom checks the **seal** (the signature), checks it matches an order (the amount, the reference), credits the account **once**, and files it. Anything odd (wrong amount, unknown order, arrived late) is never thrown away: it goes into a "needs a person" tray.
 
+## Ramu, Somu and Hari
+Ramu adds Rs 500 by UPI. The other bank sends a sealed message; the mailroom checks the seal and the amount, credits Ramu once, and files it. A message that arrives late, or matches nothing, goes into Hari's "needs a person" tray instead of being thrown away.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 3.*
+
 ## Where it sits
 ![Where it sits](../../diagrams/layer-b5-money-in-01.png)
 

@@ -8,6 +8,11 @@ The building blocks screens are made from: **glass cards, bank cards, charts, na
 ## An everyday picture
 A **box of Lego**. Screens do not invent their own buttons and cards; they pick named pieces from the box. That is why every screen looks related, and why a fix to one piece fixes it everywhere.
 
+## Ramu, Somu and Hari
+A box of Lego: Ramu's bank cards, the glass panels, the balance line that counts up, the little arrows in his statement. Every screen picks from the same box, so the app looks like one app.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 1 to 4 (you can see these pieces in action there).*
+
 ## Where it sits
 ![Where it sits](../../diagrams/layer-a5-widgets-01.png)
 

@@ -8,6 +8,11 @@
 ## An everyday picture
 A **notice board** in the middle of the room. Screens read from it and ask the clerk (`AppState`'s methods) to change it. When a note on the board changes, everyone looking at that note automatically looks again. No screen talks to the network itself.
 
+## Ramu, Somu and Hari
+The notice board in the middle of the room: Ramu's name, his accounts, his recent activity, whether the app is locked. When a note changes, every screen looking at it looks again.
+
+*The full stories (Ramu is the customer, Somu the shopkeeper, Hari the bank clerk): [Ramu, Somu and Hari](../../guides/ramu-somu-hari.md), stories 1 and 4.*
+
 ## Where it sits
 ![Where it sits](../../diagrams/layer-a2-state-01.png)
 
