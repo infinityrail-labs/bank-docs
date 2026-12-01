@@ -1,0 +1,348 @@
+% Architecture of the bank platform, drawn with TikZ.
+% Build:  pdflatex architecture.tex   (twice is not needed; there are no cross references)
+\documentclass[10pt]{article}
+\input{preamble}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\thispagestyle{empty}
+\vspace*{30mm}
+{\Huge\bfseries Infinity Rail\par}
+\vspace{4mm}
+{\LARGE Architecture in pictures\par}
+\vspace{10mm}
+{\large These diagrams show how the pieces of the bank platform fit together.\par
+Every picture has a short caption in plain words.\par}
+\vspace{10mm}
+\begin{tabular}{@{}rl@{}}
+ 1 & System context: who talks to what\\
+ 2 & The layers inside the backend\\
+ 3 & Deployment: what runs on the server\\
+ 4 & The request pipeline\\
+ 5 & A transfer, step by step\\
+ 6 & Sign-in with two-factor\\
+ 7 & A payout through a rail\\
+ 8 & Payout life cycle\\
+ 9 & The webhook outbox\\
+ 10 & Test world and live world\\
+ 11 & The hash chain\\
+ 12 & Background jobs\\
+ 13 & Inside the Flutter app\\
+ 14 & How the database tables connect\\
+\end{tabular}
+\vfill
+{\small The same diagrams exist as Mermaid text in \texttt{developer/10-architecture-diagrams.md}. No real bank is connected: live mode moves no money.}
+\newpage
+
+% ---------------------------------------------------------------- 1
+\figtitle{1. System context: who talks to what}{Three kinds of people reach the same Rust service. Only the service decides anything about money, and only it talks to the database. It reaches banks through ``rails''; today a pretend bank (a simulator) answers. It also calls company servers back with \textbf{signed webhooks}.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.74\textheight}{%
+\begin{tikzpicture}
+  \node[person] (cust) at (0,3) {Customer\\ {\scriptsize phone, tablet, computer, web}};
+  \node[person] (dev) at (0,0) {Company developer\\ {\scriptsize their own server}};
+  \node[person] (staff) at (0,-3) {Bank staff\\ {\scriptsize office or VPN}};
+  \node[box] (app) at (5.6,3) {bank-app\\ {\scriptsize Flutter}};
+  \node[box] (sdk) at (5.6,0) {bank-sdks\\ {\scriptsize Python / JS / Dart}};
+  \node[box] (cons) at (5.6,-3) {Web consoles\\ {\scriptsize /dashboard and /portal}};
+  \node[box, draw=teal, fill=softteal, minimum width=32mm, minimum height=22mm, very thick] (api) at (11.5,0) {\textbf{bank-platform}\\ Rust service};
+  \node[store] (db) at (17,2.7) {PostgreSQL};
+  \node[box] (rails) at (17,0) {Rails\\ {\scriptsize UPI / IMPS / NEFT / RTGS}};
+  \node[warn, dashed] (banks) at (22.5,0) {Partner banks\\ {\scriptsize none connected yet}};
+  \node[box] (cards) at (17,-2.8) {Card provider\\ {\scriptsize checkout and webhooks}};
+  \draw[arr] (cust) -- (app);
+  \draw[arr] (dev) -- (sdk);
+  \draw[arr] (staff) -- (cons);
+  \draw[arr] (app) -- node[lab, above]{HTTPS + JSON} (api);
+  \draw[arr] (sdk) -- node[lab, above]{API key} (api);
+  \draw[arr] (cons) -- node[lab, below]{token or key} (api);
+  \draw[arr] (api) -- (db);
+  \draw[arr] (api) -- (rails);
+  \draw[darr] (rails) -- node[lab, above]{simulator today} (banks);
+  \draw[arr] (cards) -- node[lab, above]{signed webhooks} (api);
+  \draw[arr] (api.north) -- ++(0,3.4) -| node[lab, pos=0.25, above]{signed webhooks back to the company} (-2.4,0) -- (dev.west);
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 2
+\figtitle{2. The layers inside the backend}{A request enters at the top and goes down only as far as it needs to. The answer comes back up the same way. Each layer is a group of files with one kind of job.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.78\textheight}{%
+\begin{tikzpicture}[lay/.style={box, text width=22cm, align=left, minimum height=11mm, anchor=west}, tag/.style={font=\bfseries, text=violet}]
+  \node[lay] (l1) at (1.4,0)    {\textbf{Start-up} \texttt{main.rs}: reads the settings, connects to the database, starts everything};
+  \node[lay] (l2) at (1.4,-1.5) {\textbf{HTTP reception desk} \texttt{routes/}, \texttt{api\_v1.rs}: reads the request, checks who is calling, calls one rule, writes the reply};
+  \node[lay] (l3) at (1.4,-3.0) {\textbf{Banking rules (the cashier)} \texttt{bank.rs}, \texttt{controls.rs}, \texttt{currency.rs}: moves money in locked, all-or-nothing steps};
+  \node[lay] (l4) at (1.4,-4.5) {\textbf{Security and records} \texttt{auth.rs}, \texttt{security.rs}, \texttt{ratelimit.rs}, \texttt{audit.rs}};
+  \node[lay] (l5) at (1.4,-6.0) {\textbf{Money in} \texttt{payments.rs}, \texttt{upi.rs}, \texttt{cards.rs}, \texttt{receivables.rs}, \texttt{review.rs}};
+  \node[lay] (l6) at (1.4,-7.5) {\textbf{Platform for companies} \texttt{tenant/}, \texttt{webhooks.rs}: API keys, payouts, collections, fees, limits};
+  \node[lay] (l7) at (1.4,-9.0) {\textbf{Rails} \texttt{rails/}: the roads to banks, and a pretend bank for testing};
+  \node[lay] (l8) at (1.4,-10.5) {\textbf{Integrity and upkeep} \texttt{chain.rs}, \texttt{worker.rs}, \texttt{metrics.rs}: tamper-evident ledger, background jobs, monitoring};
+  \node[store, minimum width=60mm] (db) at (13,-12.4) {PostgreSQL + \texttt{migrations/}};
+  \foreach \i in {1,...,8}{\node[tag] at (0.5,{-1.5*(\i-1)}) {\i};}
+  \draw[arr, very thick, draw=teal] (-0.7,0.4) -- node[lab, sloped, above]{a request goes down only as far as it must} (-0.7,-10.9);
+  \draw[darr, very thick, draw=violet] (-1.5,-10.9) -- node[lab, sloped, above]{the answer comes back up} (-1.5,0.4);
+  \draw[arr] (l3.east) -- ++(0.9,0) |- (db.east);
+  \draw[arr] (l8.east) -- ++(1.5,0) |- ($(db.east)+(0,-0.25)$);
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 3
+\figtitle{3. Deployment: what runs on the server}{\texttt{caddy} is the only thing the internet can touch. It answers the admin paths only for your office or VPN addresses; everyone else gets a plain 404. The monitoring and backup services are optional (\texttt{docker compose --profile ops}).}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.74\textheight}{%
+\begin{tikzpicture}
+  \node[note] (net) at (0,0) {Internet};
+  \node[box] (caddy) at (5,0) {\textbf{caddy}\\ {\scriptsize HTTPS front door, automatic certificate,}\\{\scriptsize hides admin paths from outsiders}};
+  \node[box, draw=teal, fill=softteal, very thick] (app) at (12,0) {\textbf{app}\\ {\scriptsize the Rust service}};
+  \node[store] (db) at (18.5,0) {\textbf{db}\\ {\scriptsize PostgreSQL}};
+  \node[box] (prom) at (9,-5) {\textbf{prometheus}\\ {\scriptsize collects metrics}};
+  \node[box] (alert) at (4,-5) {\textbf{alertmanager}\\ {\scriptsize sends alerts}};
+  \node[box] (graf) at (9,-8) {\textbf{grafana}\\ {\scriptsize dashboards}};
+  \node[box] (back) at (17,-5) {\textbf{backup}\\ {\scriptsize regular database backups}};
+  \begin{scope}[on background layer]
+    \node[draw=line, dashed, rounded corners, fill=softgrey, fit=(prom)(alert)(graf)(back), inner sep=8mm, label={[font=\scriptsize]above:optional: profile \texttt{ops}}] {};
+  \end{scope}
+  \draw[arr] (net) -- (caddy);
+  \draw[arr] (caddy) -- (app);
+  \draw[arr] (app) -- (db);
+  \draw[arr] (prom) -- node[lab, right]{scrapes \texttt{/metrics}} (app);
+  \draw[arr] (prom) -- (alert);
+  \draw[arr] (graf) -- (prom);
+  \draw[arr] (back) -- (db);
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 4
+\figtitle{4. The request pipeline: what happens to every request}{These wrappers live in \texttt{routes/middleware.rs}. Every endpoint gets them without repeating code. A failure becomes a status code and one plain sentence, in one place (\texttt{errors.rs}).}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.7\textheight}{%
+\begin{tikzpicture}[node distance=7mm]
+  \node[note] (r) {Request\\arrives};
+  \node[box, right=of r] (c1) {CORS\\ {\scriptsize is this website allowed?}};
+  \node[box, right=of c1] (c2) {Observe\\ {\scriptsize count it for metrics}};
+  \node[box, right=of c2] (c3) {Rate limit\\ {\scriptsize too many per minute?}};
+  \node[box, right=of c3] (c4) {Body limit\\ {\scriptsize bigger than 1 MB? refuse}};
+  \node[box, draw=teal, fill=softteal, very thick, right=of c4] (h) {Handler\\ {\scriptsize who is calling?}\\{\scriptsize one rule, one answer}};
+  \node[box, right=of h] (s) {Safety headers\\ {\scriptsize added to the reply}};
+  \node[note, right=of s] (resp) {Response};
+  \node[badbox, below=18mm of h] (e) {\texttt{errors.rs}\\ {\scriptsize status + a plain sentence}};
+  \draw[arr] (r) -- (c1); \draw[arr] (c1) -- (c2); \draw[arr] (c2) -- (c3); \draw[arr] (c3) -- (c4); \draw[arr] (c4) -- (h);
+  \draw[arr] (h) -- (s); \draw[arr] (s) -- (resp);
+  \draw[darr] (h) -- node[lab, left]{a failure (\texttt{BankError})} (e);
+  \draw[darr] (e) -| (s);
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 5
+\figtitle{5. A transfer, step by step}{The whole money change is one database transaction. The same key twice returns the \emph{first} receipt (step 5 finds it), so a retry never moves money twice. A failure anywhere rolls everything back.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.8\textheight}{%
+\begin{tikzpicture}
+  \node[part] at (0,0) {Customer app};
+  \node[part] at (5,0) {\texttt{routes/accounts.rs}};
+  \node[part] at (10,0) {\texttt{auth.rs}, \texttt{security.rs}};
+  \node[part] at (15,0) {\texttt{bank.rs} (cashier)};
+  \node[part] at (20,0) {\texttt{controls.rs}};
+  \node[part] at (25,0) {PostgreSQL};
+  \lifelines{0,5,10,15,20,25}{-0.6}{-14.6}
+  \msg{0}{5}{-1.4}{1. POST /transfers (amount, key, MPIN)}
+  \msg{5}{10}{-2.4}{2. who is this? MPIN right?}
+  \ret{10}{5}{-3.4}{3. yes (or a named failure)}
+  \msg{5}{15}{-4.4}{4. transfer(user, from, to, amount, key)}
+  \msg{15}{25}{-5.4}{5. BEGIN: seen this key before?}
+  \ret{25}{15}{-6.4}{no}
+  \msg{15}{25}{-7.4}{6. lock both accounts, in a fixed order}
+  \msg{15}{20}{-8.4}{7. frozen? limit? money?}
+  \ret{20}{15}{-9.4}{allowed}
+  \msg{15}{25}{-10.4}{8. change balances, write ledger, save receipt}
+  \msg{15}{25}{-11.4}{9. COMMIT}
+  \ret{15}{5}{-12.4}{10. receipt}
+  \ret{5}{0}{-13.4}{11. 200 and JSON}
+  \node[note, fill=softamber, draw=orange!80!black, minimum width=250mm] at (12.5,-14.9) {A failure at any step rolls everything back. Nothing changes.};
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 6
+\figtitle{6. Sign-in with two-factor}{A right password alone never gives a session when two-factor is on. Each code works once: the database remembers the last accepted 30-second step. A recovery code works instead of a code, once. Five wrong codes destroy the ticket.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.8\textheight}{%
+\begin{tikzpicture}
+  \node[part] at (0,0) {Customer app};
+  \node[part] at (6,0) {\texttt{routes/auth.rs}};
+  \node[part] at (12,0) {\texttt{auth.rs}};
+  \node[part] at (18,0) {\texttt{security.rs}};
+  \node[part] at (24,0) {PostgreSQL};
+  \lifelines{0,6,12,18,24}{-0.6}{-17.2}
+  \msg{0}{6}{-1.4}{POST /auth/login (email, password)}
+  \msg{6}{12}{-2.4}{login\_step}
+  \msg{12}{24}{-3.4}{find the person, check the Argon2 hash}
+  \msg{12}{24}{-4.4}{is two-factor on?}
+  \node[note, fill=softteal, draw=teal, minimum width=100mm, anchor=west] at (-1,-5.5) {If two-factor is \textbf{off}};
+  \msg{12}{24}{-6.5}{create a session (fingerprint stored)}
+  \ret{12}{0}{-7.5}{session token}
+  \node[note, fill=softviolet, draw=violet, minimum width=100mm, anchor=west] at (-1,-8.8) {If two-factor is \textbf{on}};
+  \msg{12}{24}{-9.8}{create a 5-minute ticket}
+  \ret{12}{0}{-10.8}{mfa\_required and a ticket (no session yet)}
+  \msg{0}{6}{-11.8}{POST /auth/login/2fa (ticket, 6-digit code)}
+  \msg{6}{18}{-12.8}{login\_two\_factor}
+  \msg{18}{24}{-13.8}{code valid and unused?}
+  \ret{18}{0}{-14.8}{right: delete ticket, create session, return token}
+  \ret{18}{0}{-15.8}{wrong: ``wrong or expired code'' (5 times kills the ticket)}
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 7
+\figtitle{7. A payout through a rail}{Money is taken \emph{first}, so a company can never overspend. If the bank gives no clear answer the money stays held, because giving it back might mean paying twice. A real bank's callback is signature-checked.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.8\textheight}{%
+\begin{tikzpicture}
+  \node[part] at (0,0) {Company server};
+  \node[part] at (6,0) {\texttt{tenant/payouts.rs}};
+  \node[part] at (12,0) {PostgreSQL};
+  \node[part] at (18,0) {Rail adapter / simulator};
+  \node[part] at (24,0) {\texttt{webhooks.rs}};
+  \lifelines{0,6,12,18,24}{-0.6}{-18.4}
+  \msg{0}{6}{-1.4}{POST /v1/payouts (Idempotency-Key)}
+  \msg{6}{12}{-2.4}{take money, save pending}
+  \msg{6}{18}{-3.4}{submit\_payout}
+  \node[note, fill=softteal, draw=teal, minimum width=100mm, anchor=west] at (5,-4.5) {\textbf{Settled}};
+  \ret{18}{6}{-5.4}{settled + reference}
+  \msg{6}{12}{-6.3}{settled, queue event}
+  \node[note, fill=softviolet, draw=violet, minimum width=100mm, anchor=west] at (5,-7.4) {\textbf{Accepted} (final answer later)};
+  \ret{18}{6}{-8.3}{accepted}
+  \msg{6}{12}{-9.2}{processing}
+  \ret{18}{6}{-10.1}{later: signed callback}
+  \node[note, fill=softred, draw=red!70!black, minimum width=100mm, anchor=west] at (5,-11.2) {\textbf{Rejected}};
+  \ret{18}{6}{-12.1}{refused}
+  \msg{6}{12}{-13.0}{money back, failed}
+  \node[note, fill=softamber, draw=orange!80!black, minimum width=100mm, anchor=west] at (5,-14.1) {\textbf{Unavailable} (no clear answer)};
+  \ret{18}{6}{-15.0}{no answer}
+  \msg{6}{12}{-15.9}{hold money, review}
+  \msg{24}{0}{-17.6}{signed webhook (retried until answered)}
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 8
+\figtitle{8. Payout life cycle}{Only these five states exist; the database refuses any other. \textbf{Review} is the only state a human must resolve: the bank gave no clear answer, so staff find out what really happened and decide.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.74\textheight}{%
+\begin{tikzpicture}[st/.style={box, minimum width=26mm, minimum height=12mm, very thick}]
+  \node[circle, fill=night, inner sep=2.5pt] (start) at (-3.2,0) {};
+  \node[st] (pending) at (0,0) {pending\\ {\scriptsize money held}};
+  \node[st] (proc) at (8,3) {processing};
+  \node[st, draw=teal, fill=softteal] (settled) at (16,3) {settled};
+  \node[st, draw=red!70!black, fill=softred] (failed) at (16,-3) {failed};
+  \node[st, draw=orange!80!black, fill=softamber] (review) at (8,-3) {review\\ {\scriptsize a person decides}};
+  \draw[arr] (start) -- (pending);
+  \draw[arr] (pending) -- node[lab, above, sloped]{rail accepted, answer later} (proc);
+  \draw[arr] (pending) to[bend left=38] node[lab, above, sloped, pos=0.55]{rail says it arrived} (settled);
+  \draw[arr] (pending) to[bend right=38] node[lab, below, sloped, pos=0.5]{rail refused (money returns)} (failed);
+  \draw[arr] (pending) -- node[lab, below, sloped]{no clear answer (money stays held)} (review);
+  \draw[arr] (proc) -- node[lab, above]{callback or sandbox settle} (settled);
+  \draw[arr] (proc) to[bend left=12] node[lab, right, pos=0.3]{callback or sandbox fail} (failed);
+  \draw[arr] (review) to[bend right=12] node[lab, below, pos=0.35, sloped]{staff: it went through} (settled);
+  \draw[arr] (review) -- node[lab, below]{staff: it did not (money returns)} (failed);
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 9
+\figtitle{9. The webhook outbox: why no event is ever lost}{The ``tell the company'' event is written in the \emph{same} database transaction as the change, so either both exist or neither does. If the server stops before sending, the queued row is still there and is sent later.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.7\textheight}{%
+\begin{tikzpicture}
+  \node[box] (change) at (0,0) {A change happens\\ {\scriptsize a payout settles}};
+  \node[box, draw=teal, fill=softteal, very thick] (tx) at (6,0) {One database\\ transaction};
+  \node[box] (r1) at (12.5,2) {update the\\ payout row};
+  \node[box] (r2) at (12.5,-2) {insert a \texttt{webhook\_events} row,\\ status \emph{pending}};
+  \node[box] (worker) at (12.5,-6) {\texttt{worker.rs}\\ {\scriptsize every 5 seconds}};
+  \node[box] (send) at (19.5,-6) {POST to the company\\ {\scriptsize with \texttt{X-Bank-Signature}}};
+  \node[box, draw=teal, fill=softteal] (done) at (26.5,-3.4) {delivered\\ {\scriptsize they answered 2xx}};
+  \node[warn] (retry) at (26.5,-7.6) {retry later\\ {\scriptsize growing delay}};
+  \node[badbox] (fail) at (26.5,-11) {gave up after many tries\\ {\scriptsize the company can read it with \texttt{GET /v1/events}}};
+  \draw[arr] (change) -- (tx);
+  \draw[arr] (tx) -- (r1);
+  \draw[arr] (tx) -- (r2);
+  \draw[arr] (r2) -- (worker);
+  \draw[arr] (worker) -- (send);
+  \draw[arr] (send) -- node[lab, above, sloped]{2xx} (done);
+  \draw[arr] (send) -- node[lab, above, sloped]{error} (retry);
+  \draw[arr] (retry) -- (fail);
+  \draw[darr] (retry.south west) -- ++(0,-0.9) -| node[lab, pos=0.25, below]{try again later} (worker.south);
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 10
+\figtitle{10. Test world and live world}{Every lookup is limited to (company, mode). A test customer cannot be seen with a live key, and test money exists only in the sandbox, so a mistake in testing cannot touch real money.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.7\textheight}{%
+\begin{tikzpicture}
+  \node[box] (kt) at (0,3) {Test key\\ \texttt{bk\_test\_...}};
+  \node[box] (kl) at (0,-3) {Live key\\ \texttt{bk\_live\_...}};
+  \node[box] (s1) at (8,3) {scoped to:\\ this company \textbf{and} test mode};
+  \node[box] (s2) at (8,-3) {scoped to:\\ this company \textbf{and} live mode};
+  \node[box, draw=teal, fill=softteal] (sim) at (17,3) {Rails: the \textbf{simulator}\\ {\scriptsize fake money, answers on demand}};
+  \node[warn] (live) at (17,-3) {Rails: real bank adapters\\ {\scriptsize none registered yet: live refuses}\\{\scriptsize and moves nothing}};
+  \draw[arr] (kt) -- (s1); \draw[arr] (kl) -- (s2); \draw[arr] (s1) -- (sim); \draw[arr] (s2) -- (live);
+  \draw[<->, thick, draw=red!70!black, dashed] (s1) -- node[lab]{never visible to each other} (s2);
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 11
+\figtitle{11. The hash chain: a tamper-evident ledger}{Every transaction becomes a block that contains the fingerprint (hash) of the block before it. Change an old block and every later fingerprint stops matching. The database also refuses to edit or delete blocks. Anchors let outsiders keep fingerprints, so even someone with full database access cannot rewrite history unnoticed.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.7\textheight}{%
+\begin{tikzpicture}[blk/.style={box, minimum width=30mm, minimum height=16mm, text width=28mm}]
+  \node[blk] (b0) at (0,0) {Block 0\\ {\scriptsize genesis}};
+  \node[blk] (b1) at (6,0) {Block 1\\ {\scriptsize hash of (previous + data)}};
+  \node[blk] (b2) at (12,0) {Block 2\\ {\scriptsize hash of (previous + data)}};
+  \node[blk] (b3) at (18,0) {Block 3\\ {\scriptsize ...}};
+  \draw[arr] (b0) -- node[lab, above]{previous hash} (b1);
+  \draw[arr] (b1) -- node[lab, above]{previous hash} (b2);
+  \draw[arr] (b2) -- node[lab, above]{previous hash} (b3);
+  \node[warn] (anchor) at (18,-4.5) {Anchor\\ {\scriptsize head hash recorded every hour}};
+  \node[person] (pub) at (18,-8) {Public copy kept OUTSIDE the bank\\ {\scriptsize auditors, partners}};
+  \draw[darr] (b3) -- (anchor);
+  \draw[darr] (anchor) -- (pub);
+  \node[badbox, text width=70mm] at (4,-4.5) {Change block 1 later $\Rightarrow$ its hash changes $\Rightarrow$ block 2's ``previous hash'' no longer matches $\Rightarrow$ the check fails.};
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 12
+\figtitle{12. Background jobs (worker.rs)}{These run while the server is up. A broken chain turns the readiness check red, sets a metric to 0 and logs an error.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.7\textheight}{%
+\begin{tikzpicture}
+  \node[box, draw=teal, fill=softteal, very thick, minimum width=36mm] (w) at (0,0) {Worker\\ {\scriptsize always running}};
+  \node[box] (j1) at (10,4.5) {deliver queued webhooks};
+  \node[box] (j2) at (10,1.5) {close UPI collect requests\\ nobody answered};
+  \node[box] (j3) at (10,-1.5) {record an anchor and verify\\ the whole chain};
+  \node[box, dashed] (j4) at (10,-4.5) {collect owed money from balances\\ {\scriptsize only if \texttt{AUTO\_RECOVERY=true}}};
+  \node[badbox] (red) at (22,-1.5) {\texttt{/ready} turns red\\ {\scriptsize metric \texttt{bank\_chain\_valid} = 0, error logged}};
+  \draw[arr] (w) -- node[lab, above, sloped]{every 5 s} (j1);
+  \draw[arr] (w) -- node[lab, above, sloped]{every 60 s} (j2);
+  \draw[arr] (w) -- node[lab, above, sloped]{every hour (a setting)} (j3);
+  \draw[arr] (w) -- node[lab, below, sloped]{off by default} (j4);
+  \draw[arr] (j3) -- node[lab, above]{if the chain is broken} (red);
+\end{tikzpicture}}\end{center}
+\newpage
+
+% ---------------------------------------------------------------- 13
+\figtitle{13. Inside the Flutter app}{Screens never call the server directly. They go through \texttt{AppState}, which calls \texttt{BankApi}. The session token lives in secure storage, and the lock screen sits in front of everything when an MPIN is set.}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.78\textheight}{%
+\begin{tikzpicture}
+  \node[box, minimum width=60mm] (main) at (10,0) {\texttt{main.dart}\\ {\scriptsize sign-in, Home, or lock screen?}};
+  \node[box] (login) at (0,-3.2) {login\_screen};
+  \node[box] (lock) at (5.6,-3.2) {security/\\lock\_screen};
+  \node[box, draw=teal, fill=softteal, very thick] (shell) at (13,-3.2) {home\_shell\\ {\scriptsize menu + pages}};
+  \node[box] (home) at (8,-6.4) {dashboard\_page};
+  \node[box] (send) at (13,-6.4) {send\_money\_page};
+  \node[box] (add) at (18,-6.4) {add\_money\_page};
+  \node[box] (set) at (23,-6.4) {settings\_page\\ + SecurityCard};
+  \node[box, draw=teal, fill=softteal, very thick, minimum width=70mm] (state) at (12,-10) {\textbf{AppState}\\ {\scriptsize provider: tells the screens to redraw}};
+  \node[box] (api) at (12,-13) {\textbf{BankApi}\\ {\scriptsize HTTP calls, errors turned into sentences}};
+  \node[note] (srv) at (12,-15.6) {bank-platform (the server)};
+  \node[store] (store) at (22,-10) {secure storage\\ {\scriptsize session token}};
+  \node[box, draw=fuchsia, fill=white] (theme) at (0,-8.5) {Aurora theme\\ {\scriptsize light and dark}};
+  \draw[arr] (main) -- (login); \draw[arr] (main) -- (lock); \draw[arr] (main) -- (shell);
+  \draw[arr] (shell) -- (home); \draw[arr] (shell) -- (send); \draw[arr] (shell) -- (add); \draw[arr] (shell) -- (set);
+  \foreach \s in {home,send,add,set}{\draw[arr] (\s) -- (state);}
+  \draw[arr] (login) |- (state); \draw[arr] (lock) |- (state);
+  \draw[arr] (state) -- (api); \draw[arr] (api) -- node[lab, right]{HTTPS + JSON} (srv);
+  \draw[arr] (state) -- (store);
+  \draw[darr] (theme) -- (shell);
+\end{tikzpicture}}\end{center}
+\newpage
+\input{er-diagram.tex}
+
+\end{document}

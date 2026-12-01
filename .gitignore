@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+latex/*.aux
+latex/*.log
+latex/*.out
+.render_stage.html

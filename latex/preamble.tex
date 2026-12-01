@@ -1,0 +1,42 @@
+% Shared look for the architecture diagrams (TikZ). Colours match the app's "Aurora" style.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,landscape,margin=14mm]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{adjustbox}
+\usepackage[colorlinks=true,linkcolor=violet,urlcolor=violet]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+
+\definecolor{teal}{HTML}{0D9488}
+\definecolor{violet}{HTML}{6D28D9}
+\definecolor{fuchsia}{HTML}{C026D3}
+\definecolor{night}{HTML}{0F172A}
+\definecolor{softviolet}{HTML}{EDE9FE}
+\definecolor{softteal}{HTML}{CCFBF1}
+\definecolor{softamber}{HTML}{FEF3C7}
+\definecolor{softred}{HTML}{FEE2E2}
+\definecolor{softgrey}{HTML}{F1F5F9}
+\definecolor{line}{HTML}{475569}
+
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  every node/.style={font=\small, text=night},
+  box/.style={draw=violet, fill=softviolet, rounded corners=3pt, align=center, inner sep=5pt, minimum height=9mm, thick},
+  person/.style={box, draw=teal, fill=softteal},
+  store/.style={cylinder, shape border rotate=90, aspect=0.25, draw=violet, fill=softgrey, thick, align=center, minimum height=12mm, minimum width=22mm},
+  warn/.style={box, draw=orange!80!black, fill=softamber},
+  badbox/.style={box, draw=red!70!black, fill=softred},
+  note/.style={draw=line, fill=softgrey, rounded corners=2pt, align=center, font=\footnotesize, inner sep=4pt},
+  arr/.style={->, thick, draw=line},
+  darr/.style={->, thick, dashed, draw=line},
+  lab/.style={font=\scriptsize, text=line, fill=white, inner sep=1.5pt},
+  part/.style={box, minimum width=28mm, font=\footnotesize\bfseries},
+  life/.style={dashed, draw=line!60},
+}
+
+% Sequence diagram helpers: \msg{x1}{x2}{y}{text}  (solid)   \ret{x1}{x2}{y}{text}  (dashed, a reply)
+\newcommand{\msg}[4]{\draw[->, thick, draw=line] (#1,#3) -- node[above=-0.3mm, font=\scriptsize, text=night]{#4} (#2,#3);}
+\newcommand{\ret}[4]{\draw[->, thick, dashed, draw=line] (#1,#3) -- node[above=-0.3mm, font=\scriptsize, text=night]{#4} (#2,#3);}
+\newcommand{\lifelines}[3]{\foreach \x in {#1}{\draw[life] (\x,#2) -- (\x,#3);}}
+\newcommand{\figtitle}[2]{\section*{#1}\noindent{\small #2}\par\vspace{3mm}}

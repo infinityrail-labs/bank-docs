@@ -3,11 +3,17 @@
 Every diagram below is a [Mermaid](https://mermaid.js.org) diagram written as text. **GitHub draws it for you** when you open this page.
 Each one comes with a plain-words caption. The table diagram (how the database tables connect) is in the [database guide](06-database-guide.md), made from the migrations so it never goes stale.
 
+> **Three versions of every picture.** (1) the **PNG image** shown below, which displays everywhere; (2) the **Mermaid source** folded under each image, which GitHub also draws; (3) a **LaTeX (TikZ) version** for papers and print: [`latex/architecture.pdf`](../latex/architecture.pdf) with its source in [`latex/`](../latex/). The LaTeX book has one more picture, the table relationships (see the [database guide](06-database-guide.md) for the same picture as Mermaid).
+
 Contents: 1 System context, 2 Deployment, 3 Request pipeline, 4 A transfer, 5 Sign-in with two-factor, 6 A payout through a rail, 7 Payout life cycle, 8 Webhook outbox, 9 Test and live worlds, 10 The hash chain, 11 Background jobs, 12 Inside the Flutter app.
 
 ---
 
 ## 1. System context: who talks to what
+![1. System context: who talks to what](../diagrams/10-architecture-diagrams-01.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
   Cust["Customer<br/>(phone, tablet, computer, web)"]
@@ -33,11 +39,17 @@ flowchart LR
   Cards -->|"signed webhooks"| API
   API -->|"signed webhooks"| Dev
 ```
+
+</details>
 **In words:** three kinds of people reach the same Rust service. Only the service decides anything about money and only it talks to the database. It calls banks through "rails"; today a pretend bank answers. The service also calls company servers back with **signed webhooks**.
 
 ---
 
 ## 2. Deployment: what runs on the server (`docker-compose.yml`)
+![2. Deployment: what runs on the server (docker-compose.yml)](../diagrams/10-architecture-diagrams-02.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart TB
   Internet["Internet"] --> Caddy["caddy<br/>HTTPS front door, auto certificate,<br/>hides admin paths from outsiders"]
@@ -54,11 +66,17 @@ flowchart TB
   Graf --> Prom
   Back --> DB
 ```
+
+</details>
 **In words:** `caddy` is the only thing the internet can touch. It answers `/admin/*`, `/dashboard`, `/metrics` and the ledger paths **only** for your office or VPN addresses; everyone else gets a plain 404. Secrets reach the containers as Docker secrets, not environment text.
 
 ---
 
 ## 3. The request pipeline: what happens to every request
+![3. The request pipeline: what happens to every request](../diagrams/10-architecture-diagrams-03.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
   R["Request arrives"] --> C1["CORS<br/>is this website allowed?"]
@@ -71,11 +89,17 @@ flowchart LR
   H -.->|"a BankError"| E["errors.rs<br/>status + a sentence"]
   E --> S
 ```
+
+</details>
 **In words:** these wrappers live in `routes/middleware.rs` and `routes/mod.rs`. Every endpoint gets them without repeating code. Failures become a status code and a plain sentence in one place (`errors.rs`).
 
 ---
 
 ## 4. A transfer, step by step
+![4. A transfer, step by step](../diagrams/10-architecture-diagrams-04.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 sequenceDiagram
   autonumber
@@ -101,11 +125,17 @@ sequenceDiagram
   R-->>App: 200 and JSON
   Note over App,DB: A failure at any step rolls everything back. Nothing changes.
 ```
+
+</details>
 **In words:** the same key twice returns the *first* receipt (step 5 finds it), so a retry never moves money twice.
 
 ---
 
 ## 5. Sign-in with two-factor
+![5. Sign-in with two-factor](../diagrams/10-architecture-diagrams-05.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 sequenceDiagram
   autonumber
@@ -135,11 +165,17 @@ sequenceDiagram
     end
   end
 ```
+
+</details>
 **In words:** a right password alone never gives a session when two-factor is on. Each code works **once** (the database remembers the last accepted step), and a recovery code works instead of a code, once.
 
 ---
 
 ## 6. A payout through a rail
+![6. A payout through a rail](../diagrams/10-architecture-diagrams-06.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 sequenceDiagram
   autonumber
@@ -168,11 +204,17 @@ sequenceDiagram
   end
   Hook->>Co: signed webhook (retried until answered)
 ```
+
+</details>
 **In words:** money is taken **first**, so a company can never overspend. If the bank gives no clear answer the money stays held, because giving it back might mean paying twice.
 
 ---
 
 ## 7. Payout life cycle
+![7. Payout life cycle](../diagrams/10-architecture-diagrams-07.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> pending: money held, request saved
@@ -187,11 +229,17 @@ stateDiagram-v2
   settled --> [*]
   failed --> [*]
 ```
+
+</details>
 **In words:** only these five states exist (the database refuses any other). **Review** is the only state a human must resolve.
 
 ---
 
 ## 8. The webhook outbox: why no event is ever lost
+![8. The webhook outbox: why no event is ever lost](../diagrams/10-architecture-diagrams-08.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
   Change["A change happens<br/>(a payout settles)"] --> Tx["Same database transaction"]
@@ -204,11 +252,17 @@ flowchart LR
   Retry --> Worker
   Retry -->|"gave up after many tries"| Failed["failed (the company can read it with GET /v1/events)"]
 ```
+
+</details>
 **In words:** the event is written in the **same** transaction as the change, so either both exist or neither does. If the server stops before sending, the queued row is still there and gets sent later.
 
 ---
 
 ## 9. Test world and live world
+![9. Test world and live world](../diagrams/10-architecture-diagrams-09.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart TB
   KT["Test key bk_test_..."] --> Scope1["scoped to: this company AND test mode"]
@@ -217,11 +271,17 @@ flowchart TB
   Scope2 --> Live["Rails: real bank adapters<br/>none registered yet, so live refuses and moves nothing"]
   Scope1 -. "never visible to" .- Scope2
 ```
+
+</details>
 **In words:** every lookup is limited to (company, mode). A test customer cannot be seen with a live key, and test money exists only in the sandbox, so a mistake in testing cannot touch real money.
 
 ---
 
 ## 10. The hash chain (the tamper-evident ledger)
+![10. The hash chain (the tamper-evident ledger)](../diagrams/10-architecture-diagrams-10.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
   G["Block 0<br/>genesis"] --> B1["Block 1<br/>hash of (prev + data)"]
@@ -230,11 +290,17 @@ flowchart LR
   B3 -.->|"every hour"| An["Anchor: head hash recorded"]
   An -.->|"copied OUTSIDE the bank"| Pub["Public copy<br/>auditors, partners"]
 ```
+
+</details>
 **In words:** every transaction becomes a block that contains the fingerprint of the block before it. Change an old block and every later fingerprint stops matching. The database also refuses to edit or delete blocks. Anchors let outsiders keep fingerprints, so even someone with full database access cannot rewrite history unnoticed.
 
 ---
 
 ## 11. Background jobs (`worker.rs`)
+![11. Background jobs (worker.rs)](../diagrams/10-architecture-diagrams-11.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart TB
   W["Worker (always running)"]
@@ -245,9 +311,15 @@ flowchart TB
   J3 -->|"broken chain"| Red["/ready turns red, metric bank_chain_valid = 0, error logged"]
 ```
 
+</details>
+
 ---
 
 ## 12. Inside the Flutter app
+![12. Inside the Flutter app](../diagrams/10-architecture-diagrams-12.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart TB
   Main["main.dart<br/>sign-in, Home, or lock screen?"]
@@ -269,6 +341,8 @@ flowchart TB
   State --> Store["secure storage<br/>session token"]
   Theme["Aurora theme<br/>light and dark"] --- Shell
 ```
+
+</details>
 **In words:** screens never call the server directly. They go through `AppState`, which calls `BankApi`. The session token lives in secure storage, and the lock screen sits in front of everything when an MPIN is set.
 
 ---

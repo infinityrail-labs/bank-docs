@@ -43,6 +43,10 @@ the ledger, so even a bug in the code cannot break those rules.
 
 Each line means **one row on the left is pointed at by many rows on the right**. For example one `users` row has many `accounts`. The label is the column that holds the pointer.
 
+![How the tables connect](../diagrams/06-database-guide-01.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 erDiagram
     users ||--o{ auth_sessions : "user_id"
@@ -69,7 +73,13 @@ erDiagram
     tenants ||--o{ users : "tenant_id"
 ```
 
+</details>
+
 ### Customers, accounts and the ledger
+
+![Customers, accounts and the ledger](../diagrams/06-database-guide-02.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
 
 ```mermaid
 erDiagram
@@ -148,7 +158,13 @@ erDiagram
     users ||--o{ mfa_challenges : "user_id"
 ```
 
+</details>
+
 ### Money in: UPI and cards
+
+![Money in: UPI and cards](../diagrams/06-database-guide-03.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
 
 ```mermaid
 erDiagram
@@ -238,7 +254,13 @@ erDiagram
     card_payments ||--o{ disputes : "card_payment_id"
 ```
 
+</details>
+
 ### The platform for companies
+
+![The platform for companies](../diagrams/06-database-guide-04.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
 
 ```mermaid
 erDiagram
@@ -330,6 +352,8 @@ erDiagram
     tenants ||--o{ tenant_fees : "tenant_id"
     tenants ||--o{ fee_ledger : "tenant_id"
 ```
+
+</details>
 
 ## `0001_init.sql`
 

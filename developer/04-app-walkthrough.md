@@ -20,6 +20,10 @@ Numbers (files, widgets, decisions, loops, tests): [the code map](02-code-map.md
 | **F. Start-up** | `lib/main.dart` | build `AppState`, choose sign-in or Home or lock screen |
 | **G. Tests** | `test/` | the promises the app keeps |
 
+![The layers (from the bottom up)](../diagrams/04-app-walkthrough-01.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart TB
   Screens["D Screens (lib/ui): draw and react to taps"]
@@ -32,6 +36,8 @@ flowchart TB
   Api -->|HTTPS + JSON| Server
   Screens --- Theme
 ```
+
+</details>
 
 ## One tap, step by step: "Send"
 1. **Screen** (`send_money_page.dart`, the function `_send`): shows "Send money?" so nothing goes by accident, then asks for the MPIN if one is set (`security/pin_field.dart`).

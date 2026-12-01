@@ -1,6 +1,10 @@
 # 1. The big picture
 
 ## The pieces
+![The pieces](../diagrams/01-big-picture-01.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
   subgraph People
@@ -19,6 +23,8 @@ flowchart LR
   Rails --> Banks[Partner banks<br/>none connected yet]
   classDef p fill:#eef,stroke:#88a;
 ```
+
+</details>
 - **bank-platform** is the only place that decides anything about money.
 - **bank-app**, the SDKs and the consoles only *ask* it and *show* its answers.
 - The **database** keeps every record. Many safety rules live there too.
@@ -26,6 +32,10 @@ flowchart LR
 
 ## The layers inside the backend
 A request enters at the top and goes down only as far as it needs to. The answer comes back up the same way.
+
+![The layers inside the backend](../diagrams/01-big-picture-02.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
 
 ```mermaid
 flowchart TB
@@ -46,6 +56,8 @@ flowchart TB
   L3 --> L8
   L8 --> DB
 ```
+
+</details>
 How many files, lines, functions and decisions sit in each layer: [the code map, section 3](02-code-map.md).
 
 ## One request, step by step: "send 1,500 rupees"
