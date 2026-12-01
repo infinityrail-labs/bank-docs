@@ -39,6 +39,7 @@ Start at **[developer/README.md](developer/README.md)**. It is written so that a
 | [Glossary](developer/07-glossary.md) | Banking and programming words, A to Z |
 | [How to change things](developer/08-how-to-change-things.md) | Recipes: add an endpoint, a screen, a bank connection, a table |
 | [API cheat sheet](developer/09-api-cheatsheet.md) | All 100 endpoints, who may call each |
+| [Architecture in pictures](developer/10-architecture-diagrams.md) | 12 Mermaid diagrams (GitHub draws them) |
 
 ## Older overview pages
 [The customer app](guides/customer-app.md), [Use the bank through the API](guides/client-integration.md), [The operator console](guides/operator-console.md), [How the code works (the story version)](guides/how-the-code-works.md).

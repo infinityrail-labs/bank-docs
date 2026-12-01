@@ -69,7 +69,7 @@ def parse(path):
                     parts = code.split(None, 2)
                     if parts and parts[0].upper() not in ("PRIMARY", "UNIQUE", "CHECK", "FOREIGN", "CONSTRAINT"):
                         note = " ".join(pending + ([comment.strip()] if comment.strip() else []))
-                        cols.append((parts[0], plain_type(parts[1]) if len(parts) > 1 else "", rules(code), note))
+                        cols.append((parts[0], plain_type(parts[1]) if len(parts) > 1 else "", rules(code), note, (parts[1].split("(")[0].lower() if len(parts) > 1 else "text"), code))
                         pending = []
                     else:
                         extras.append(f"`{m.group(1)}`: `{code}`")
@@ -92,6 +92,67 @@ def parse(path):
                 extras.append(f"trigger `{t.group(1)}` (a rule the database runs by itself)")
         i += 1
     return tables, alters, extras
+
+
+
+def er_diagrams(parsed):
+    """Mermaid entity-relationship diagrams made from the REFERENCES in the migrations."""
+    rel_lines, group_tables = [], []
+    tables = {}
+    for fname, (tbls, _, _) in parsed.items():
+        for name, section, cols in tbls:
+            tables[name] = (fname, cols)
+    for name, (fname, cols) in tables.items():
+        for col, _k, _r, _n, _raw, code in cols:
+            m = re.search(r"REFERENCES\s+(\w+)", code, re.I)
+            if m and m.group(1) in tables:
+                rel_lines.append(f'    {m.group(1)} ||--o{{ {name} : "{col}"')
+    for fname, (_t, alters, _e) in parsed.items():  # links added later with ALTER TABLE ... ADD COLUMN
+        for t, c, _k, rs in alters:
+            for r in rs:
+                m = re.match(r"points to a row in `(\w+)`", r)
+                if m and m.group(1) in tables and t in tables:
+                    rel_lines.append(f'    {m.group(1)} ||--o{{ {t} : "{c}"')
+    out = []
+    out.append("## How the tables connect")
+    out.append("")
+    out.append("Each line means **one row on the left is pointed at by many rows on the right**. For example one `users` row has many `accounts`. The label is the column that holds the pointer.")
+    out.append("")
+    out.append("```mermaid")
+    out.append("erDiagram")
+    out.extend(rel_lines)
+    out.append("```")
+    out.append("")
+    groups = [
+        ("Customers, accounts and the ledger", ["users", "auth_sessions", "accounts", "blocks", "chain_head", "transfers", "exchange_rates", "chain_anchors", "recovery_codes", "mfa_challenges"]),
+        ("Money in: UPI and cards", ["payment_sessions", "unmatched_confirmations", "card_payments", "refunds", "disputes", "receivables", "settlement_lines", "admin_audit"]),
+        ("The platform for companies", ["tenants", "api_keys", "payouts", "collections", "webhook_events", "tenant_fees", "fee_ledger", "rail_routes"]),
+    ]
+    for title, names in groups:
+        out.append(f"### {title}")
+        out.append("")
+        out.append("```mermaid")
+        out.append("erDiagram")
+        for n in names:
+            if n not in tables:
+                continue
+            out.append(f"    {n} {{")
+            shown = 0
+            for col, _k, rs, _n, raw, code in tables[n][1]:
+                key = " PK" if "PRIMARY KEY" in code.upper() else (" FK" if "REFERENCES" in code.upper() else "")
+                raw = raw if re.fullmatch(r"[a-z0-9_]+", raw) else "text"
+                out.append(f"        {raw} {col}{key}")
+                shown += 1
+                if shown >= 9:
+                    break
+            out.append("    }")
+        for line in rel_lines:
+            a, b = re.findall(r"(\w+) \|\|--o\{ (\w+)", line)[0]
+            if a in names and b in names:
+                out.append(line)
+        out.append("```")
+        out.append("")
+    return out
 
 
 def main():
@@ -121,6 +182,7 @@ def main():
     for name, section, fname, n in all_tables:
         w(f"| `{name}` | {section} | `{fname}` | {n} |")
     w("")
+    out.extend(er_diagrams(parsed))
     for f in files:
         tables, alters, extras = parsed[f.name]
         w(f"## `{f.name}`")
@@ -130,7 +192,7 @@ def main():
             w("")
             w("| Column | Holds | Rules | Note |")
             w("|---|---|---|---|")
-            for col, kind, rs, note in cols:
+            for col, kind, rs, note, _raw, _code in cols:
                 w(f"| `{col}` | {kind} | {'; '.join(rs)} | {note} |")
             w("")
         if alters:

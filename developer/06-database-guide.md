@@ -39,6 +39,298 @@ the ledger, so even a bug in the code cannot break those rules.
 | `recovery_codes` | One-time recovery codes for a lost phone: stored hashed, each works once. | `0007_two_factor_mpin.sql` | 3 |
 | `mfa_challenges` | A password was right but a code is still needed: a 5-minute challenge with a try limit. | `0007_two_factor_mpin.sql` | 4 |
 
+## How the tables connect
+
+Each line means **one row on the left is pointed at by many rows on the right**. For example one `users` row has many `accounts`. The label is the column that holds the pointer.
+
+```mermaid
+erDiagram
+    users ||--o{ auth_sessions : "user_id"
+    users ||--o{ accounts : "user_id"
+    accounts ||--o{ blocks : "account_id"
+    users ||--o{ transfers : "user_id"
+    accounts ||--o{ payment_sessions : "account_id"
+    users ||--o{ card_payments : "user_id"
+    accounts ||--o{ card_payments : "account_id"
+    card_payments ||--o{ refunds : "card_payment_id"
+    card_payments ||--o{ disputes : "card_payment_id"
+    accounts ||--o{ receivables : "account_id"
+    tenants ||--o{ api_keys : "tenant_id"
+    tenants ||--o{ payouts : "tenant_id"
+    accounts ||--o{ payouts : "account_id"
+    tenants ||--o{ collections : "tenant_id"
+    accounts ||--o{ collections : "account_id"
+    tenants ||--o{ webhook_events : "tenant_id"
+    tenants ||--o{ tenant_fees : "tenant_id"
+    tenants ||--o{ fee_ledger : "tenant_id"
+    accounts ||--o{ fee_ledger : "account_id"
+    users ||--o{ recovery_codes : "user_id"
+    users ||--o{ mfa_challenges : "user_id"
+    tenants ||--o{ users : "tenant_id"
+```
+
+### Customers, accounts and the ledger
+
+```mermaid
+erDiagram
+    users {
+        uuid id PK
+        text email
+        text password_hash
+        bigint created_at
+    }
+    auth_sessions {
+        text token_hash PK
+        uuid user_id FK
+        bigint created_at
+        bigint expires_at
+    }
+    accounts {
+        uuid id PK
+        uuid user_id FK
+        text owner
+        text currency
+        integer minor_unit_digits
+        bigint balance_minor
+        bigint created_at
+    }
+    blocks {
+        bigint idx PK
+        text prev_hash
+        text hash
+        uuid tx_id
+        uuid account_id FK
+        text kind
+        text currency
+        bigint amount_minor
+        bigint balance_after_minor
+    }
+    chain_head {
+        boolean singleton PK
+        bigint next_index
+        text head_hash
+    }
+    transfers {
+        uuid user_id FK
+        text idempotency_key
+        uuid from_account
+        uuid to_account
+        bigint amount_minor
+        jsonb receipt
+        bigint created_at
+    }
+    exchange_rates {
+        text code PK
+        bigint per_usd_micro
+    }
+    chain_anchors {
+        bigserial id PK
+        bigint head_index
+        text head_hash
+        bigint created_at
+    }
+    recovery_codes {
+        uuid user_id FK
+        text code_hash
+        bigint used_at
+    }
+    mfa_challenges {
+        text token_hash PK
+        uuid user_id FK
+        bigint expires_at
+        integer failures
+    }
+    users ||--o{ auth_sessions : "user_id"
+    users ||--o{ accounts : "user_id"
+    accounts ||--o{ blocks : "account_id"
+    users ||--o{ transfers : "user_id"
+    users ||--o{ recovery_codes : "user_id"
+    users ||--o{ mfa_challenges : "user_id"
+```
+
+### Money in: UPI and cards
+
+```mermaid
+erDiagram
+    payment_sessions {
+        uuid id PK
+        uuid account_id FK
+        bigint amount_minor
+        text currency
+        text status
+        text upi_uri
+        bigint created_at
+        bigint expires_at
+        text utr
+    }
+    unmatched_confirmations {
+        uuid id PK
+        uuid session_id
+        text utr
+        bigint amount_minor
+        text reason
+        text status
+        uuid resolved_account
+        bigint created_at
+        bigint updated_at
+    }
+    card_payments {
+        uuid id PK
+        uuid user_id FK
+        uuid account_id FK
+        bigint amount_minor
+        text currency
+        text status
+        text provider_order_id
+        text provider_payment_id
+        bigint created_at
+    }
+    refunds {
+        uuid id PK
+        uuid card_payment_id FK
+        text provider_refund_id
+        bigint amount_minor
+        text status
+        text origin
+        bigint created_at
+        bigint updated_at
+    }
+    disputes {
+        uuid id PK
+        uuid card_payment_id FK
+        text provider_dispute_id
+        bigint amount_minor
+        text status
+        bigint created_at
+        bigint updated_at
+    }
+    receivables {
+        uuid id PK
+        uuid account_id FK
+        bigint amount_minor
+        bigint collected_minor
+        text status
+        text source
+        text reason
+        text note
+        bigint created_at
+    }
+    settlement_lines {
+        uuid id PK
+        text settlement_id
+        text provider_payment_id
+        text kind
+        bigint amount_minor
+        bigint fee_minor
+        bigint tax_minor
+        text currency
+        bigint settled_at
+    }
+    admin_audit {
+        bigserial id PK
+        bigint at
+        text actor
+        text action
+        text target
+        jsonb detail
+    }
+    card_payments ||--o{ refunds : "card_payment_id"
+    card_payments ||--o{ disputes : "card_payment_id"
+```
+
+### The platform for companies
+
+```mermaid
+erDiagram
+    tenants {
+        uuid id PK
+        text name
+        text status
+        text webhook_url
+        integer webhook_secret_version
+        bigint created_at
+    }
+    api_keys {
+        uuid id PK
+        uuid tenant_id FK
+        text name
+        text mode
+        text prefix
+        text key_hash
+        bigint created_at
+        bigint revoked_at
+        bigint last_used_at
+    }
+    payouts {
+        uuid id PK
+        uuid tenant_id FK
+        text mode
+        uuid account_id FK
+        bigint amount_minor
+        text currency
+        text rail
+        jsonb destination
+        text status
+    }
+    collections {
+        uuid id PK
+        uuid tenant_id FK
+        text mode
+        uuid account_id FK
+        bigint amount_minor
+        text currency
+        text rail
+        jsonb payer
+        text status
+    }
+    webhook_events {
+        uuid id PK
+        bigserial seq
+        uuid tenant_id FK
+        boolean livemode
+        text event_type
+        jsonb payload
+        text status
+        integer attempts
+        bigint next_attempt_at
+    }
+    tenant_fees {
+        uuid tenant_id FK
+        text rail
+        bigint fixed_minor
+        integer bps
+        bigint min_minor
+        bigint max_minor
+    }
+    fee_ledger {
+        uuid id PK
+        uuid tenant_id FK
+        text mode
+        text kind
+        uuid item_id
+        uuid account_id FK
+        text rail
+        text currency
+        bigint base_minor
+    }
+    rail_routes {
+        text rail
+        text adapter
+        integer priority
+        boolean enabled
+        bigint min_minor
+        bigint max_minor
+        bigint cost_fixed_minor
+        integer cost_bps
+    }
+    tenants ||--o{ api_keys : "tenant_id"
+    tenants ||--o{ payouts : "tenant_id"
+    tenants ||--o{ collections : "tenant_id"
+    tenants ||--o{ webhook_events : "tenant_id"
+    tenants ||--o{ tenant_fees : "tenant_id"
+    tenants ||--o{ fee_ledger : "tenant_id"
+```
+
 ## `0001_init.sql`
 
 ### `users`: Customers and their login sessions

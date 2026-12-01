@@ -23,6 +23,7 @@ Nothing here assumes you know the jargon. Every new word is explained the first 
 | [7. Glossary](07-glossary.md) | Banking words and programming words, A to Z. |
 | [8. How to change things](08-how-to-change-things.md) | Step-by-step recipes: add an endpoint, a screen, a console tab, a bank connection, a table. |
 | [9. API cheat sheet](09-api-cheatsheet.md) | All 100 endpoints: who may call, where the code is, what it does. Made from the route files. |
+| [10. Architecture in pictures](10-architecture-diagrams.md) | 12 Mermaid diagrams: system, deployment, request pipeline, a transfer, two-factor sign-in, a payout, its states, the webhook outbox, test vs live, the hash chain, background jobs, the app. The table diagram is in the database guide. |
 
 ## Refresh the generated pages
 Three pages are made by scripts in [`../tools/`](../tools/), so the numbers never go stale. After changing code:
@@ -30,6 +31,7 @@ Three pages are made by scripts in [`../tools/`](../tools/), so the numbers neve
 python3 tools/code_stats.py ~/bank-repos > developer/02-code-map.md
 python3 tools/db_doc.py     ~/bank-repos > developer/06-database-guide.md
 python3 tools/api_list.py   ~/bank-repos > developer/09-api-cheatsheet.md
+python3 tools/check_diagrams.py            # confirms every Mermaid diagram still parses
 ```
 (`~/bank-repos` is the folder that holds `bank-platform`, `bank-app` and `bank-sdks` side by side.)
 
