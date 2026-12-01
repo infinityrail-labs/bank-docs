@@ -369,12 +369,15 @@ def migrations_block():
 
 
 def tree_block(spec):
-    """{{TREE:repo/path}}: every file under that path with its line count."""
-    repo, _, sub = spec.partition("/")
-    base = ROOT / repo / sub
-    files = [base] if base.is_file() else sorted(p for p in base.rglob("*") if p.is_file() and not any(x in p.parts for x in (".git", "node_modules", "__pycache__", "target", "build", ".dart_tool")))
+    """{{TREE:repo/path,repo/path2}}: every file under those paths (one table) with its line count."""
+    files = []
+    for one in spec.split(","):
+        repo, _, sub = one.strip().partition("/")
+        base = ROOT / repo / sub
+        found = [base] if base.is_file() else sorted(p for p in base.rglob("*") if p.is_file() and not any(x in p.parts for x in (".git", "node_modules", "__pycache__", "target", "build", ".dart_tool")))
+        files += [(repo, p) for p in found]
     out = ["| File | Lines |", "|---|---:|"]
-    for p in files:
+    for repo, p in files:
         try:
             n = len(p.read_text().split("\n"))
         except Exception:

@@ -25,21 +25,24 @@ flowchart TB
 
 ## The files
 **Container and server**
-{{TREE:bank-platform/Dockerfile}}
-{{TREE:bank-platform/docker-compose.yml}}
-{{TREE:bank-platform/Caddyfile}}
+
+{{TREE:bank-platform/Dockerfile,bank-platform/docker-compose.yml,bank-platform/Caddyfile}}
 
 **Monitoring (`ops/`)**
+
 {{TREE:bank-platform/ops}}
 
 **Scripts (`scripts/`)**
+
 {{TREE:bank-platform/scripts}}
 
 **Automatic checks (CI)**
+
 {{TREE:bank-platform/.github}}
 
 ## The image (`Dockerfile`)
 One build, **two images**:
+
 - **`app`** (default): a small `debian:bookworm-slim` image with the compiled program, run as a **non-root** user, with a health check (`bank_backend healthcheck`).
 - **`backup`**: PostgreSQL's tools plus the program (for `bank_backend verify`) and the `scripts/` folder.
 

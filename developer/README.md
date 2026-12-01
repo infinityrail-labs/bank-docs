@@ -38,6 +38,7 @@ python3 tools/layer_docs.py ~/bank-repos   # one page per layer (hand-written + 
 python3 tools/render_diagrams.py          # turns every Mermaid diagram into a PNG picture on its page
 python3 tools/latex_er.py   ~/bank-repos > /dev/null   # refreshes latex/er-diagram.tex
 (cd latex && pdflatex architecture.tex)   # rebuilds the LaTeX picture book
+python3 tools/make_pdf.py                  # rebuilds the PDF books in pdf/ (run last)
 ```
 Run `render_diagrams.py` **after** the three generators, because they write plain Mermaid blocks.
 (`~/bank-repos` is the folder that holds `bank-platform`, `bank-app` and `bank-sdks` side by side.)

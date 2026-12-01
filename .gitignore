@@ -4,3 +4,4 @@ latex/*.aux
 latex/*.log
 latex/*.out
 .render_stage.html
+.*.html

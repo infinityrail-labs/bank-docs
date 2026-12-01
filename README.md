@@ -18,6 +18,13 @@ Banking software you can hand to other companies, plus a customer app on every p
 
 ![Customer app tour](videos/customer-app-tour.gif)
 
+## PDFs (read offline or print)
+| PDF | What it holds |
+|---|---|
+| [Developer handbook](pdf/infinity-rail-developer-handbook.pdf) | ~200 pages: big picture, **every layer**, the database, glossary, recipes, all 100 endpoints, the code numbers |
+| [Tutorials](pdf/infinity-rail-tutorials.pdf) | ~30 pages: customers, companies, bank staff |
+| [Architecture picture book (LaTeX)](latex/architecture.pdf) | 15 pages of diagrams drawn in TikZ |
+
 ## Learn how to use it (tutorials)
 | Tutorial | For | Time |
 |---|---|---|
@@ -61,7 +68,8 @@ python3 tools/code_stats.py ~/bank-repos > developer/02-code-map.md
 python3 tools/db_doc.py     ~/bank-repos > developer/06-database-guide.md
 python3 tools/api_list.py   ~/bank-repos > developer/09-api-cheatsheet.md
 python3 tools/layer_docs.py ~/bank-repos            # one page per layer
-python3 tools/render_diagrams.py                    # diagrams as pictures (run last)
+python3 tools/render_diagrams.py                    # diagrams as pictures
+python3 tools/make_pdf.py                           # the two PDF books (run last)
 ```
 For the pictures and videos:
 ```bash

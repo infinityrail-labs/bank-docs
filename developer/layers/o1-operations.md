@@ -31,17 +31,15 @@ flowchart TB
 
 ## The files
 **Container and server**
+
 | File | Lines |
 |---|---:|
 | `Dockerfile` | 31 |
-| File | Lines |
-|---|---:|
 | `docker-compose.yml` | 152 |
-| File | Lines |
-|---|---:|
 | `Caddyfile` | 19 |
 
 **Monitoring (`ops/`)**
+
 | File | Lines |
 |---|---:|
 | `ops/alertmanager.yml` | 16 |
@@ -52,6 +50,7 @@ flowchart TB
 | `ops/prometheus.yml` | 22 |
 
 **Scripts (`scripts/`)**
+
 | File | Lines |
 |---|---:|
 | `scripts/backup.sh` | 25 |
@@ -63,12 +62,14 @@ flowchart TB
 | `scripts/test_publish_anchors.py` | 37 |
 
 **Automatic checks (CI)**
+
 | File | Lines |
 |---|---:|
 | `.github/workflows/ci.yml` | 34 |
 
 ## The image (`Dockerfile`)
 One build, **two images**:
+
 - **`app`** (default): a small `debian:bookworm-slim` image with the compiled program, run as a **non-root** user, with a health check (`bank_backend healthcheck`).
 - **`backup`**: PostgreSQL's tools plus the program (for `bank_backend verify`) and the `scripts/` folder.
 
