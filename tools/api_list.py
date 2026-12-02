@@ -160,7 +160,7 @@ def main():
         text = path.read_text()
         hs = handlers(text)
         for m in re.finditer(r'\.route\(\s*"([^"]+)"\s*,\s*([^\n]*?)\)\s*(?=\n\s*\.route|\n\s*\.merge|\n\s*\}|\s*$|,)', text, re.S):
-            route, rest = m.group(1), m.group(2)
+            route, rest = re.sub(r"\{(\w+)\}", r":\1", m.group(1)), m.group(2)  # axum 0.8 writes {id}; the docs keep the friendlier :id
             for method, name in re.findall(r"\b(get|post|put|delete)\((\w+)\)", rest):
                 body = hs.get(name, "")
                 rows.append((AREA.get(path.stem, path.stem), method.upper(), route, who(name, body, path), name, str(path.relative_to(BASE.parent)), DESC.get((method.upper(), route)) or doc_above(text, name)))

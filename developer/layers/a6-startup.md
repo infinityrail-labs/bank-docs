@@ -17,8 +17,8 @@ The doorman: when Ramu opens the app, he checks whether Ramu is expected (a save
 | Measure | Number |
 |---|---:|
 | Files | 1 |
-| Lines in total | 93 |
-| Lines of real code | 79 |
+| Lines in total | 95 |
+| Lines of real code | 81 |
 | Lines of comments (explanations) | 2 |
 | Functions | 7 |
 | Decisions: `if` | 3 |
@@ -33,7 +33,7 @@ The doorman: when Ramu opens the app, he checks whether Ramu is expected (a save
 ## The file
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
-| `lib/main.dart` | 93 | 7 | 3 | 0 | 0 |  |
+| `lib/main.dart` | 95 | 7 | 3 | 0 | 0 |  |
 
 ## What happens when the app starts
 ![What happens when the app starts](../../diagrams/layer-a6-startup-01.png)

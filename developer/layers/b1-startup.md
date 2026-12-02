@@ -34,25 +34,25 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 1 |
-| Lines in total | 320 |
-| Lines of real code | 234 |
-| Lines of comments (explanations) | 58 |
+| Lines in total | 336 |
+| Lines of real code | 245 |
+| Lines of comments (explanations) | 63 |
 | Functions | 9 |
 | Functions that wait (`async`) | 4 |
 | Decisions: `if` | 8 |
-| Decisions: `match` blocks, with their branches | 5, 14 branches |
+| Decisions: `match` blocks, with their branches | 6, 16 branches |
 | Loops (`for` + `while` + `loop`) | 0 |
 | Hidden loops (`.map`, `.filter`, ...) | 11 |
 | Types you can create | 0 |
 | Database questions (`sqlx::query`) | 2 |
 | Automated tests | 0 |
 | Deepest `{ }` nesting in any file | 4 |
-| Longest functions | `main` (135 lines); `shutdown_signal` (22 lines); `verify_command` (14 lines) |
+| Longest functions | `main` (145 lines); `shutdown_signal` (22 lines); `verify_command` (14 lines) |
 
 ## The file
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
-| `src/main.rs` | 320 | 9 | 8 | 0 | 0 | Entry point. Reads settings from environment variables, connects to |
+| `src/main.rs` | 336 | 9 | 8 | 0 | 0 | Entry point. Reads settings from environment variables, connects to |
 
 ## What happens, in order
 This is the whole job of `main()`, step by step (the function is about 130 lines long; the longest in the backend and worth reading once, top to bottom):
@@ -87,6 +87,7 @@ This is the whole job of `main()`, step by step (the function is about 130 lines
 | `TRUST_PROXY` | read the client address from `X-Forwarded-For` (only behind your own proxy) | off |
 | `ANCHOR_INTERVAL_SECS` | how often to anchor and re-verify the ledger | `3600` |
 | `AUTO_RECOVERY`, `RECOVERY_INTERVAL_SECS` | collect owed money automatically | off, `300` |
+| `SECRET_ENCRYPTION_KEY` | 64 hex characters: locks two-factor secrets in the database | stored as plain text (the server warns) |
 | `NOTIFY_URL`, `NOTIFY_TOKEN` | where password-reset messages are POSTed (your email/SMS gateway) and its bearer token | messages are only written to the server log (development only; the server warns) |
 | `ALLOW_HTTP_WEBHOOKS` | **development only**: allow http and private addresses | off |
 | `ALLOW_INVALID_CHAIN` | start despite a failed ledger check | off |

@@ -37,8 +37,8 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 9 |
-| Lines in total | 3,839 |
-| Lines of real code | 3,327 |
+| Lines in total | 3,847 |
+| Lines of real code | 3,335 |
 | Lines of comments (explanations) | 209 |
 | Functions | 93 |
 | Functions that wait (`async`) | 74 |
@@ -55,12 +55,12 @@ flowchart TB
 ## The files
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
-| `src/tenant/collections.rs` | 320 | 9 | 10 | 1 | 0 | Collections: money coming IN through a rail (a UPI collect request to a payer). |
+| `src/tenant/collections.rs` | 323 | 9 | 10 | 1 | 0 | Collections: money coming IN through a rail (a UPI collect request to a payer). |
 | `src/tenant/controls.rs` | 221 | 10 | 9 | 1 | 0 | A client's tools to control its own customers and accounts: freeze, limits, close, KYC status. |
 | `src/tenant/fees.rs` | 376 | 11 | 12 | 5 | 3 | What a client pays for using the platform, per rail, set by the operator per client. |
 | `src/tenant/mod.rs` | 646 | 33 | 13 | 2 | 0 | The platform: client companies ("tenants") use the bank through an API. |
 | `src/tenant/overview.rs` | 52 | 1 | 0 | 1 | 0 | One call that feeds the operator dashboard's front page. |
-| `src/tenant/payouts.rs` | 385 | 11 | 6 | 1 | 0 | Payouts: sending money OUT through a rail (UPI, IMPS, NEFT, RTGS). |
+| `src/tenant/payouts.rs` | 390 | 11 | 6 | 1 | 0 | Payouts: sending money OUT through a rail (UPI, IMPS, NEFT, RTGS). |
 | `src/tenant/routing.rs` | 185 | 6 | 5 | 5 | 0 | Picking the bank for a payment, and moving on to the next one only when that is SAFE. |
 | `src/tenant/tests.rs` | 1,249 | 0 | 0 | 0 | 51 | Tests for the client platform: isolation, rails, payouts, collections, webhooks. |
 | `src/webhooks.rs` | 405 | 12 | 9 | 3 | 5 | Webhooks: telling a client company that something happened. |

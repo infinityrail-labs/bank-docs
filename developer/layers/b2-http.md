@@ -39,8 +39,8 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 12 |
-| Lines in total | 2,005 |
-| Lines of real code | 1,599 |
+| Lines in total | 2,002 |
+| Lines of real code | 1,596 |
 | Lines of comments (explanations) | 182 |
 | Functions | 124 |
 | Functions that wait (`async`) | 102 |
@@ -57,15 +57,15 @@ flowchart TB
 ## The files
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
-| `src/api_v1.rs` | 757 | 55 | 0 | 0 | 0 | The client-facing API (`/v1`) and the operator endpoints that create clients. |
+| `src/api_v1.rs` | 755 | 55 | 0 | 0 | 0 | The client-facing API (`/v1`) and the operator endpoints that create clients. |
 | `src/routes/accounts.rs` | 152 | 10 | 0 | 0 | 0 | Customer accounts and money: open, list, withdraw, transfer, statements, exchange rates. |
 | `src/routes/admin.rs` | 196 | 12 | 3 | 0 | 0 | Operator-only endpoints: refunds, review queue, receivables, disputes, settlements, audit log. |
 | `src/routes/auth.rs` | 184 | 15 | 1 | 0 | 0 | Customer sign-in: register, log in (with an optional second step), two-factor, MPIN, sign out. |
-| `src/routes/caller.rs` | 73 | 6 | 1 | 0 | 0 | Who is calling: customer login, operator token, and shortcuts for optional services. |
+| `src/routes/caller.rs` | 71 | 6 | 1 | 0 | 0 | Who is calling: customer login, operator token, and shortcuts for optional services. |
 | `src/routes/cards.rs` | 54 | 4 | 0 | 0 | 0 | Card payments: create an order, read it, and the provider's signed webhook. |
 | `src/routes/chain.rs` | 70 | 5 | 0 | 0 | 0 | The tamper-evident hash chain: read it, verify it, publish anchors. |
 | `src/routes/health.rs` | 61 | 3 | 5 | 0 | 0 | Liveness, readiness and the Prometheus metrics page. |
-| `src/routes/middleware.rs` | 161 | 6 | 10 | 0 | 1 | Layers around every request: security headers, request metrics, browser access (CORS), rate limits. |
+| `src/routes/middleware.rs` | 162 | 6 | 10 | 0 | 1 | Layers around every request: security headers, request metrics, browser access (CORS), rate limits. |
 | `src/routes/mod.rs` | 121 | 1 | 0 | 0 | 0 | The HTTP endpoints. Each handler: read the request, call the bank, return JSON. |
 | `src/routes/upi.rs` | 99 | 5 | 1 | 0 | 0 | Adding money by UPI: payment sessions, the QR code, and the bank's signed confirmation. |
 | `src/ui.rs` | 77 | 2 | 0 | 0 | 1 | The two web dashboards, served by the backend itself. |

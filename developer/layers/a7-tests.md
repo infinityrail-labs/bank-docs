@@ -31,18 +31,18 @@ flowchart TB
 ## The numbers
 | Measure | Number |
 |---|---:|
-| Files | 7 |
-| Lines in total | 1,587 |
-| Lines of real code | 1,451 |
-| Lines of comments (explanations) | 8 |
-| Functions | 58 |
-| Decisions: `if` | 31 |
+| Files | 8 |
+| Lines in total | 1,739 |
+| Lines of real code | 1,581 |
+| Lines of comments (explanations) | 10 |
+| Functions | 65 |
+| Decisions: `if` | 33 |
 | Decisions: `switch` blocks | 0 |
 | Decisions: one-line `a ? b : c` | 4 |
 | Loops (`for` + `while` + `loop`) | 10 |
-| Hidden loops (`.map`, `.filter`, ...) | 13 |
-| Types you can create | 1 |
-| Automated tests | 72 |
+| Hidden loops (`.map`, `.filter`, ...) | 14 |
+| Types you can create | 2 |
+| Automated tests | 80 |
 | Deepest `{ }` nesting in any file | 6 |
 
 ## The files
@@ -50,6 +50,7 @@ flowchart TB
 |---|---:|---:|---:|---:|---:|---|
 | `test/aurora_test.dart` | 188 | 8 | 0 | 2 | 11 |  |
 | `test/bank_api_test.dart` | 121 | 3 | 0 | 0 | 9 |  |
+| `test/biometric_test.dart` | 152 | 7 | 2 | 0 | 8 | A pretend fingerprint sensor. |
 | `test/fake_bank.dart` | 237 | 3 | 29 | 1 | 0 | A pretend bank server, so the app can be tested without a network. |
 | `test/money_test.dart` | 82 | 2 | 0 | 1 | 5 |  |
 | `test/security_test.dart` | 330 | 14 | 0 | 0 | 15 |  |
@@ -95,6 +96,17 @@ A `MockClient` (from the `http` package) that answers like the real bank: login 
 - a transfer sends exactly what the customer meant, with an idempotency key
 - statements read credits and debits and the paging cursor
 - UPI sessions are read with their payment link
+
+**`test/biometric_test.dart`** (8)
+
+- turning it on needs a passing check and an MPIN
+- it cannot be turned on at all on a device without a sensor
+- a match opens the lock; a mismatch leaves it locked
+- it never opens anything when the person has not turned it on
+- it does NOT stand in for the MPIN when sending money
+- signing out turns it off, so the next person starts clean
+- the lock screen asks once on its own and also has a button
+- the lock screen shows no fingerprint button when it is off
 
 **`test/money_test.dart`** (5)
 

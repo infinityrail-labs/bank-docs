@@ -34,11 +34,11 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 2 |
-| Lines in total | 316 |
-| Lines of real code | 234 |
-| Lines of comments (explanations) | 28 |
-| Functions | 39 |
-| Decisions: `if` | 11 |
+| Lines in total | 379 |
+| Lines of real code | 282 |
+| Lines of comments (explanations) | 34 |
+| Functions | 47 |
+| Decisions: `if` | 16 |
 | Decisions: `switch` blocks | 0 |
 | Decisions: one-line `a ? b : c` | 0 |
 | Loops (`for` + `while` + `loop`) | 3 |
@@ -50,8 +50,8 @@ flowchart TB
 ## The files
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
-| `lib/state/app_state.dart` | 219 | 18 | 11 | 3 | 0 | What the whole app knows: who is signed in and their accounts. Screens read this and call its methods; |
-| `lib/storage/stores.dart` | 97 | 21 | 0 | 0 | 0 | Where the app keeps the sign-in token and the server address. |
+| `lib/state/app_state.dart` | 259 | 20 | 16 | 3 | 0 | What the whole app knows: who is signed in and their accounts. Screens read this and call its methods; |
+| `lib/storage/stores.dart` | 120 | 27 | 0 | 0 | 0 | Where the app keeps the sign-in token and the server address. |
 
 ## How "provider" works here (in plain words)
 - `AppState extends ChangeNotifier`: an object that can say "I changed" with `notifyListeners()`.
@@ -68,6 +68,7 @@ flowchart TB
 | `history` | recent statement lines per account (for Home's chart and activity feed) |
 | `security` | two-factor on/off, MPIN set, recovery codes left |
 | `locked` | true while the MPIN lock screen covers the app |
+| `biometricsAvailable`, `biometricUnlockOn` | does this device have an enrolled fingerprint or face sensor, and has the person turned fingerprint/face unlock on |
 | `booting` | true until the app finished deciding "sign-in or Home?" at start-up |
 
 ## What it can do (its methods)
@@ -82,6 +83,7 @@ flowchart TB
 | `openAccount(name, currency)` | Ask the bank, then refresh. |
 | `loadHistory()`, `recent()` | Fetch the last 30 lines of each account in parallel; merge them newest first. A failure only leaves the charts empty. |
 | `loadSecurity()` | Fetch the security status. |
+| `unlockWithBiometrics()`, `setBiometricUnlock(on)` | Open the lock screen with a fingerprint or face instead of the MPIN (turning it on needs a passing check, an MPIN, and a sensor; signing out turns it off). It **only opens the app**: payments still ask for the MPIN and the server still checks it. The sensor sits behind the `Biometrics` interface (`security/biometrics.dart`) so tests use a fake. |
 | `lock()`, `unlock(mpin)` | Cover the app / ask the bank to check the MPIN (wrong tries count at the bank: 5 lock it for 30 minutes). |
 
 ## Where the data is kept (`lib/storage/stores.dart`)
@@ -125,6 +127,8 @@ flowchart TB
 - `Future<void> loadSecurity()`
 - `void lock()`: Cover the app with the lock screen (when an MPIN is set).
 - `Future<void> unlock(String mpin)`: Wrong tries count at the bank (5 wrong locks it for 30 minutes).
+- `Future<bool> unlockWithBiometrics()`: Open the lock screen with a fingerprint or face instead of typing the MPIN.
+- `Future<bool> setBiometricUnlock(bool on)`: Turn fingerprint / face unlock on or off.
 - `Future<void> signOutEverywhere()`
 - `Future<void> registerAndSignIn(String emailAddress, String password)`
 - `Future<void> signOut()`
@@ -140,6 +144,8 @@ flowchart TB
 - `Future<void> setBaseUrl(String url)`
 - `Future<String?> themeMode()`
 - `Future<void> setThemeMode(String mode)`
+- `Future<bool> biometricUnlock()`
+- `Future<void> setBiometricUnlock(bool on)`
 
 
 ## Tests: the promises this layer keeps

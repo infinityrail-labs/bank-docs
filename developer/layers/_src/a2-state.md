@@ -45,6 +45,7 @@ flowchart TB
 | `history` | recent statement lines per account (for Home's chart and activity feed) |
 | `security` | two-factor on/off, MPIN set, recovery codes left |
 | `locked` | true while the MPIN lock screen covers the app |
+| `biometricsAvailable`, `biometricUnlockOn` | does this device have an enrolled fingerprint or face sensor, and has the person turned fingerprint/face unlock on |
 | `booting` | true until the app finished deciding "sign-in or Home?" at start-up |
 
 ## What it can do (its methods)
@@ -59,6 +60,7 @@ flowchart TB
 | `openAccount(name, currency)` | Ask the bank, then refresh. |
 | `loadHistory()`, `recent()` | Fetch the last 30 lines of each account in parallel; merge them newest first. A failure only leaves the charts empty. |
 | `loadSecurity()` | Fetch the security status. |
+| `unlockWithBiometrics()`, `setBiometricUnlock(on)` | Open the lock screen with a fingerprint or face instead of the MPIN (turning it on needs a passing check, an MPIN, and a sensor; signing out turns it off). It **only opens the app**: payments still ask for the MPIN and the server still checks it. The sensor sits behind the `Biometrics` interface (`security/biometrics.dart`) so tests use a fake. |
 | `lock()`, `unlock(mpin)` | Cover the app / ask the bank to check the MPIN (wrong tries count at the bank: 5 lock it for 30 minutes). |
 
 ## Where the data is kept (`lib/storage/stores.dart`)

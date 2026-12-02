@@ -42,6 +42,7 @@ the bank confirms the payment.
 | Feature | What it does |
 |---|---|
 | **Two-factor sign-in** | After the password, sign-in needs a 6-digit code from an authenticator app. Ten one-time recovery codes are shown once. |
+| **Fingerprint or face unlock** | Optional (Settings > Security, only if your phone has one set up and you have an MPIN). It opens the app instead of typing the MPIN. **Sending money still asks for your MPIN.** |
 | **MPIN** | 6 digits. Asked before sending money, and when the app opens or returns from the background. Five wrong tries lock it for 30 minutes. |
 | **Sign out everywhere** | Ends your session on every device. |
 
@@ -53,5 +54,5 @@ It follows your phone or computer, or you choose in Settings (or with the sun/mo
 <p><img src="../images/desktop-light/02-home.png" width="480"> <img src="../images/desktop-dark/02-home.png" width="480"></p>
 
 ## Not built yet (honest list)
-Password reset works by an emailed code (**Forgot password?** on the sign-in screen). No SMS codes, no biometric unlock, no push notifications, no certificate pinning. Sending to
+Password reset works by an emailed code (**Forgot password?** on the sign-in screen). Fingerprint/face unlock exists but has only been tested with a fake sensor, not a real phone. No SMS codes, no push notifications, no certificate pinning. Sending to
 someone else needs their full account id (a real product would add names or phone/UPI aliases).

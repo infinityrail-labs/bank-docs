@@ -40,19 +40,20 @@ flowchart TB
 | File | Lines |
 |---|---:|
 | `Dockerfile` | 31 |
-| `docker-compose.yml` | 152 |
+| `docker-compose.yml` | 153 |
 | `Caddyfile` | 19 |
 
 **Monitoring (`ops/`)**
 
 | File | Lines |
 |---|---:|
-| `ops/alertmanager.yml` | 16 |
+| `ops/alertmanager.yml` | 43 |
 | `ops/alerts.yml` | 80 |
 | `ops/grafana/dashboards/bank.json` | 404 |
 | `ops/grafana/provisioning/dashboards/dashboards.yml` | 8 |
 | `ops/grafana/provisioning/datasources/prometheus.yml` | 8 |
-| `ops/prometheus.yml` | 22 |
+| `ops/prometheus.yml` | 23 |
+| `ops/slo.yml` | 39 |
 
 **Scripts (`scripts/`)**
 
@@ -75,7 +76,7 @@ flowchart TB
 | `.github/copilot-instructions.md` | 2 |
 | `.github/dependabot.yml` | 15 |
 | `.github/pull_request_template.md` | 10 |
-| `.github/workflows/ci.yml` | 34 |
+| `.github/workflows/ci.yml` | 36 |
 | `.github/workflows/release.yml` | 38 |
 
 ## The image (`Dockerfile`)

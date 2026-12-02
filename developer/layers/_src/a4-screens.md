@@ -46,7 +46,7 @@ flowchart TB
 | **Settings** | `settings_page.dart` | who you are, light/dark, the **Security card**, the server address, sign out | theme controller, `signOut` | `email`, `security` |
 | **Search palette** | `command_palette.dart` | type to filter: send, add money, open account, go to Home/Settings, toggle dark, refresh, sign out; **Enter** runs the first match | the chosen action | - |
 | **Forgot password** | `security/forgot_password.dart` | step 1: email; step 2: the emailed code and a new password (at least 12 characters, checked before anything is sent); then "Back to sign in". Reached from "Forgot password?" on the sign-in screen | `api.requestPasswordReset`, `api.confirmPasswordReset` | - |
-| **Lock screen** | `security/lock_screen.dart` | asks for the MPIN | `unlock` | `email` |
+| **Lock screen** | `security/lock_screen.dart` | asks for the MPIN; if fingerprint/face unlock is on, asks the sensor once on its own and shows a "Use fingerprint or face" button | `unlock`, `unlockWithBiometrics` | `email`, `biometricUnlockOn` |
 | **Two-factor and MPIN** | `security/` | enable (QR + secret + code, then the **recovery codes shown once**), disable (password + code), set or change the MPIN (typed twice), sign out everywhere | `api.twoFactor*`, `setMpin`, `signOutEverywhere` | `security` |
 
 ## The five-line shape of a screen

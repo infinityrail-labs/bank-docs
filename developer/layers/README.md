@@ -55,26 +55,26 @@ flowchart TB
 
 | Layer | Files | Code lines | Functions | `if` | Loops | Tests |
 |---|---:|---:|---:|---:|---:|---:|
-| [Layer 1: Start-up](b1-startup.md) | 1 | 234 | 9 | 8 | 0 | 0 |
-| [Layer 2: The HTTP reception desk](b2-http.md) | 12 | 1,599 | 124 | 21 | 0 | 2 |
-| [Layer 3: Banking rules, the cashier](b3-rules.md) | 5 | 1,263 | 45 | 37 | 6 | 25 |
-| [Layer 4: Security and records](b4-security.md) | 6 | 1,189 | 51 | 36 | 5 | 29 |
-| [Layer 5: Money in, from UPI and cards](b5-money-in.md) | 11 | 2,535 | 50 | 57 | 11 | 66 |
-| [Layer 6: The platform for companies](b6-platform.md) | 9 | 3,327 | 93 | 64 | 19 | 59 |
+| [Layer 1: Start-up](b1-startup.md) | 1 | 245 | 9 | 8 | 0 | 0 |
+| [Layer 2: The HTTP reception desk](b2-http.md) | 12 | 1,596 | 124 | 21 | 0 | 2 |
+| [Layer 3: Banking rules, the cashier](b3-rules.md) | 5 | 1,270 | 45 | 37 | 6 | 25 |
+| [Layer 4: Security and records](b4-security.md) | 6 | 1,298 | 55 | 38 | 5 | 32 |
+| [Layer 5: Money in, from UPI and cards](b5-money-in.md) | 11 | 2,542 | 50 | 57 | 11 | 66 |
+| [Layer 6: The platform for companies](b6-platform.md) | 9 | 3,335 | 93 | 64 | 19 | 59 |
 | [Layer 7: Rails, the roads to other banks](b7-rails.md) | 3 | 470 | 30 | 8 | 0 | 12 |
-| [Layer 8: Integrity and upkeep](b8-integrity.md) | 3 | 332 | 16 | 12 | 6 | 7 |
+| [Layer 8: Integrity and upkeep](b8-integrity.md) | 3 | 377 | 17 | 13 | 8 | 8 |
 
 ### Customer app (Flutter)
 
 | Layer | Files | Code lines | Functions | `if` | Loops | Tests |
 |---|---:|---:|---:|---:|---:|---:|
 | [App layer A: Talking to the bank](a1-api.md) | 2 | 370 | 38 | 10 | 2 | 0 |
-| [App layer B: What the app remembers](a2-state.md) | 2 | 234 | 39 | 11 | 3 | 0 |
+| [App layer B: What the app remembers](a2-state.md) | 2 | 282 | 47 | 16 | 3 | 0 |
 | [App layer C: Look and feel](a3-theme.md) | 3 | 530 | 19 | 1 | 2 | 0 |
-| [App layer D: Screens](a4-screens.md) | 21 | 2,675 | 83 | 106 | 15 | 0 |
+| [App layer D: Screens](a4-screens.md) | 21 | 2,709 | 85 | 110 | 15 | 0 |
 | [App layer E: Reusable pieces](a5-widgets.md) | 10 | 1,207 | 50 | 20 | 10 | 0 |
-| [App layer F: Start-up](a6-startup.md) | 1 | 79 | 7 | 3 | 0 | 0 |
-| [App layer G: Tests](a7-tests.md) | 7 | 1,451 | 58 | 31 | 10 | 72 |
+| [App layer F: Start-up](a6-startup.md) | 1 | 81 | 7 | 3 | 0 | 0 |
+| [App layer G: Tests](a7-tests.md) | 8 | 1,581 | 65 | 33 | 10 | 80 |
 
 ### Web consoles
 

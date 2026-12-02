@@ -10,27 +10,27 @@
 
 | | Backend (Rust) | Customer app (Dart) | Web consoles (JavaScript) |
 |---|---:|---:|---:|
-| Files | 51 | 46 | 4 |
-| Lines in total | 13,239 | 7,392 | 854 |
-| Lines of real code | 10,961 | 6,546 | 762 |
-| Lines of comments (explanations) | 1,090 | 200 | 20 |
-| Functions | 418 | 294 | 251 |
-| of which wait for something (async) | 273 | 131 | - |
-| Decisions: `if` | 243 | 182 | 45 |
-| Decisions: `match` / `switch` blocks | 80 | 7 | - |
-| ...their branches (`=>` arms) | 339 | - | - |
-| Decisions: one-line `a ? b : c` | - | 144 | 91 |
-| Loops: `for` | 44 | 41 | 5 |
+| Files | 52 | 48 | 4 |
+| Lines in total | 13,567 | 7,708 | 854 |
+| Lines of real code | 11,224 | 6,800 | 762 |
+| Lines of comments (explanations) | 1,125 | 220 | 20 |
+| Functions | 427 | 317 | 251 |
+| of which wait for something (async) | 274 | 153 | - |
+| Decisions: `if` | 248 | 195 | 45 |
+| Decisions: `match` / `switch` blocks | 83 | 7 | - |
+| ...their branches (`=>` arms) | 345 | - | - |
+| Decisions: one-line `a ? b : c` | - | 146 | 91 |
+| Loops: `for` | 46 | 41 | 5 |
 | Loops: `while` | 1 | 1 | 0 |
 | Loops: plain `loop` | 2 | - | - |
-| Hidden loops (`.map`, `.filter`, `.fold`...) | 87 | 36 | 32 |
-| Types you can create (struct/class/enum/trait) | 123 | 90 | - |
-| Database questions (`sqlx::query`) | 222 | - | - |
-| Automated tests | 200 | 72 | - |
-| Risky shortcuts (`unwrap` / `expect`) in production code | 2 | - | - |
+| Hidden loops (`.map`, `.filter`, `.fold`...) | 87 | 37 | 32 |
+| Types you can create (struct/class/enum/trait) | 125 | 94 | - |
+| Database questions (`sqlx::query`) | 223 | - | - |
+| Automated tests | 208 | 80 | - |
+| Risky shortcuts (`unwrap` / `expect`) in production code | 3 | - | - |
 | `unsafe` blocks | 0 | - | - |
 
-*Backend: about 27% of all Rust lines are tests (the 200 tests above, in `#[cfg(test)]` blocks at the bottom of files and in the test-only files `tests.rs`, `testutil.rs` and `test_support.rs`). The structure counts above (functions, decisions, loops) describe the real program only, not the tests.*
+*Backend: about 28% of all Rust lines are tests (the 208 tests above, in `#[cfg(test)]` blocks at the bottom of files and in the test-only files `tests.rs`, `testutil.rs` and `test_support.rs`). The structure counts above (functions, decisions, loops) describe the real program only, not the tests.*
 *SDKs (`bank-sdks`): 4 files, 413 lines of real code.*
 
 ## 2. What the words mean
@@ -56,27 +56,29 @@ A *layer* is a group of files that do one kind of job. A request travels through
 
 | Layer | Files | Code lines | Functions | `if` | Loops (for+while+loop) | Types | Database questions | Tests |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1  Start-up and wiring | 1 | 234 | 9 | 8 | 0 | 0 | 2 | 0 |
-| 2  HTTP reception desk | 12 | 1,599 | 124 | 21 | 0 | 42 | 0 | 2 |
-| 3  Banking rules (the cashier) | 5 | 1,263 | 45 | 37 | 6 | 7 | 34 | 25 |
-| 4  Security and records | 6 | 1,189 | 51 | 36 | 5 | 9 | 46 | 29 |
-| 5  Money in: UPI, cards, owed money, review | 11 | 2,535 | 50 | 57 | 11 | 24 | 58 | 66 |
-| 6  Platform for companies (tenants, payouts, webhooks) | 9 | 3,327 | 93 | 64 | 19 | 21 | 82 | 59 |
+| 1  Start-up and wiring | 1 | 245 | 9 | 8 | 0 | 0 | 2 | 0 |
+| 2  HTTP reception desk | 12 | 1,596 | 124 | 21 | 0 | 42 | 0 | 2 |
+| 3  Banking rules (the cashier) | 5 | 1,270 | 45 | 37 | 6 | 7 | 34 | 25 |
+| 4  Security and records | 6 | 1,298 | 55 | 38 | 5 | 9 | 47 | 32 |
+| 5  Money in: UPI, cards, owed money, review | 11 | 2,542 | 50 | 57 | 11 | 24 | 58 | 66 |
+| 6  Platform for companies (tenants, payouts, webhooks) | 9 | 3,335 | 93 | 64 | 19 | 21 | 82 | 59 |
 | 7  Bank connections (rails) | 3 | 470 | 30 | 8 | 0 | 14 | 0 | 12 |
-| 8  Ledger integrity, monitoring, background jobs | 3 | 332 | 16 | 12 | 6 | 6 | 0 | 7 |
+| 8  Ledger integrity, monitoring, background jobs | 3 | 377 | 17 | 13 | 8 | 7 | 0 | 8 |
 | 9  Test helpers | 1 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
+| other | 1 | 79 | 4 | 2 | 0 | 1 | 0 | 4 |
 
 ### Customer app (Dart / Flutter)
 
 | Layer | Files | Code lines | Functions | `if` | Loops (for+while+loop) | Types | Tests |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | A  Talking to the bank (api) | 2 | 370 | 38 | 10 | 2 | 10 | 0 |
-| B  What the app remembers (state, storage) | 2 | 234 | 39 | 11 | 3 | 7 | 0 |
+| B  What the app remembers (state, storage) | 2 | 282 | 47 | 16 | 3 | 7 | 0 |
 | C  Look and feel (theme) | 3 | 530 | 19 | 1 | 2 | 2 | 0 |
-| D  Screens | 21 | 2,675 | 83 | 106 | 15 | 34 | 0 |
+| D  Screens | 21 | 2,709 | 85 | 110 | 15 | 34 | 0 |
 | E  Reusable pieces (widgets, aurora) | 10 | 1,207 | 50 | 20 | 10 | 33 | 0 |
-| F  Start-up | 1 | 79 | 7 | 3 | 0 | 3 | 0 |
-| G  Tests | 7 | 1,451 | 58 | 31 | 10 | 1 | 72 |
+| F  Start-up | 1 | 81 | 7 | 3 | 0 | 3 | 0 |
+| G  Tests | 8 | 1,581 | 65 | 33 | 10 | 2 | 80 |
+| other | 1 | 40 | 6 | 2 | 0 | 3 | 0 |
 
 ### Web consoles (JavaScript)
 
@@ -111,28 +113,28 @@ Sorted by size inside each repo. *Nest* = deepest `{ }` nesting. A high number m
 | File | Code lines | Functions | `if` | Loops | Tests | Nest |
 |---|---:|---:|---:|---:|---:|---:|
 | `src/tenant/tests.rs` | 1,087 | 0 | 0 | 0 | 51 | 0 |
-| `src/bank.rs` | 822 | 32 | 27 | 6 | 21 | 5 |
-| `src/api_v1.rs` | 606 | 55 | 0 | 0 | 0 | 3 |
+| `src/bank.rs` | 829 | 32 | 27 | 6 | 21 | 5 |
+| `src/security.rs` | 641 | 23 | 20 | 4 | 12 | 4 |
+| `src/api_v1.rs` | 604 | 55 | 0 | 0 | 0 | 3 |
 | `src/tenant/mod.rs` | 555 | 33 | 13 | 2 | 0 | 4 |
-| `src/security.rs` | 542 | 20 | 18 | 4 | 9 | 4 |
 | `src/cards.rs` | 446 | 7 | 8 | 0 | 15 | 5 |
 | `src/cards/refunds.rs` | 399 | 7 | 10 | 0 | 11 | 6 |
-| `src/payments.rs` | 389 | 9 | 12 | 1 | 12 | 5 |
+| `src/payments.rs` | 392 | 9 | 12 | 1 | 12 | 5 |
 | `ui/common.js` | 361 | 77 | 30 | 4 | 0 | 5 |
 | `src/webhooks.rs` | 342 | 12 | 9 | 3 | 5 | 5 |
-| `src/tenant/payouts.rs` | 334 | 11 | 6 | 1 | 0 | 4 |
+| `src/tenant/payouts.rs` | 339 | 11 | 6 | 1 | 0 | 4 |
 | `src/tenant/fees.rs` | 327 | 11 | 12 | 5 | 3 | 5 |
-| `src/tenant/collections.rs` | 287 | 9 | 10 | 1 | 0 | 4 |
+| `src/auth.rs` | 292 | 19 | 7 | 0 | 9 | 4 |
+| `src/tenant/collections.rs` | 290 | 9 | 10 | 1 | 0 | 4 |
 | `src/cards/disputes.rs` | 286 | 5 | 6 | 0 | 10 | 6 |
-| `src/auth.rs` | 282 | 18 | 7 | 0 | 9 | 4 |
 | `src/cards/settlement.rs` | 249 | 2 | 9 | 5 | 3 | 5 |
-| `src/main.rs` | 234 | 9 | 8 | 0 | 0 | 4 |
+| `src/main.rs` | 245 | 9 | 8 | 0 | 0 | 4 |
 | `src/cards/resolve.rs` | 212 | 4 | 6 | 0 | 5 | 6 |
 | `src/rails/mod.rs` | 206 | 12 | 3 | 0 | 5 | 4 |
 | `ui/operator.js` | 204 | 75 | 6 | 1 | 0 | 7 |
 | `src/errors.rs` | 198 | 4 | 1 | 0 | 0 | 4 |
 | `src/tenant/controls.rs` | 188 | 10 | 9 | 1 | 0 | 5 |
-| `src/receivables.rs` | 176 | 6 | 4 | 0 | 2 | 4 |
+| `src/receivables.rs` | 180 | 6 | 4 | 0 | 2 | 4 |
 | `src/reset.rs` | 175 | 4 | 4 | 0 | 5 | 3 |
 | `src/routes/admin.rs` | 172 | 12 | 3 | 0 | 0 | 3 |
 | `ui/portal.js` | 167 | 95 | 8 | 0 | 0 | 7 |
@@ -141,22 +143,23 @@ Sorted by size inside each repo. *Nest* = deepest `{ }` nesting. A high number m
 | `src/routes/auth.rs` | 154 | 15 | 1 | 0 | 0 | 2 |
 | `src/chain.rs` | 144 | 7 | 3 | 1 | 4 | 4 |
 | `src/cards/report.rs` | 138 | 2 | 0 | 4 | 2 | 5 |
-| `src/routes/middleware.rs` | 134 | 6 | 10 | 0 | 1 | 4 |
+| `src/routes/middleware.rs` | 135 | 6 | 10 | 0 | 1 | 4 |
 | `src/routes/accounts.rs` | 125 | 10 | 0 | 0 | 0 | 2 |
 | `src/worker.rs` | 123 | 3 | 9 | 2 | 2 | 8 |
 | `src/cards/test_support.rs` | 116 | 0 | 0 | 0 | 0 | 0 |
+| `src/metrics.rs` | 110 | 7 | 1 | 5 | 2 | 4 |
 | `src/rails/simulator.rs` | 107 | 9 | 4 | 0 | 3 | 4 |
 | `src/upi.rs` | 106 | 8 | 2 | 1 | 6 | 3 |
 | `src/models.rs` | 99 | 2 | 0 | 0 | 0 | 3 |
 | `src/currency.rs` | 93 | 5 | 5 | 0 | 4 | 2 |
 | `src/routes/upi.rs` | 83 | 5 | 1 | 0 | 0 | 4 |
+| `src/secretbox.rs` | 79 | 4 | 2 | 0 | 4 | 3 |
 | `src/ratelimit.rs` | 77 | 3 | 5 | 0 | 4 | 3 |
 | `src/audit.rs` | 76 | 3 | 0 | 1 | 2 | 3 |
-| `src/metrics.rs` | 65 | 6 | 0 | 3 | 1 | 3 |
 | `src/ui.rs` | 60 | 2 | 0 | 0 | 1 | 2 |
-| `src/routes/caller.rs` | 57 | 6 | 1 | 0 | 0 | 3 |
 | `src/routes/chain.rs` | 56 | 5 | 0 | 0 | 0 | 2 |
 | `src/routes/mod.rs` | 56 | 1 | 0 | 0 | 0 | 2 |
+| `src/routes/caller.rs` | 55 | 6 | 1 | 0 | 0 | 3 |
 | `src/routes/health.rs` | 52 | 3 | 5 | 0 | 0 | 2 |
 | `src/controls.rs` | 51 | 2 | 4 | 0 | 0 | 3 |
 | `src/routes/cards.rs` | 44 | 4 | 0 | 0 | 0 | 2 |
@@ -181,28 +184,29 @@ Sorted by size inside each repo. *Nest* = deepest `{ }` nesting. A high number m
 | `test/theme_test.dart` | 241 | 10 | 2 | 6 | 15 | 6 |
 | `test/fake_bank.dart` | 222 | 3 | 29 | 1 | 0 | 5 |
 | `lib/ui/aurora/navigation.dart` | 201 | 3 | 0 | 2 | 0 | 2 |
+| `lib/state/app_state.dart` | 197 | 20 | 16 | 3 | 0 | 5 |
 | `lib/ui/aurora/cards.dart` | 176 | 7 | 0 | 1 | 0 | 3 |
 | `lib/ui/security/forgot_password.dart` | 175 | 6 | 10 | 0 | 0 | 3 |
 | `lib/ui/accounts_page.dart` | 173 | 7 | 14 | 3 | 0 | 4 |
 | `test/aurora_test.dart` | 173 | 8 | 0 | 2 | 11 | 4 |
 | `lib/ui/aurora/charts.dart` | 171 | 9 | 1 | 3 | 0 | 3 |
-| `lib/state/app_state.dart` | 165 | 18 | 11 | 3 | 0 | 5 |
 | `lib/ui/security/two_factor_dialogs.dart` | 158 | 3 | 7 | 0 | 0 | 2 |
 | `lib/ui/dashboard/account_carousel.dart` | 151 | 5 | 2 | 1 | 0 | 4 |
 | `lib/theme/tokens.dart` | 148 | 6 | 0 | 2 | 0 | 2 |
 | `lib/ui/aurora/backdrop.dart` | 147 | 4 | 0 | 0 | 0 | 3 |
 | `lib/ui/home_shell.dart` | 141 | 4 | 4 | 0 | 0 | 3 |
+| `test/biometric_test.dart` | 130 | 7 | 2 | 0 | 8 | 3 |
 | `lib/ui/dashboard_page.dart` | 122 | 4 | 2 | 0 | 0 | 3 |
+| `lib/ui/security/lock_screen.dart` | 117 | 6 | 7 | 0 | 0 | 3 |
 | `lib/ui/security/mpin_dialogs.dart` | 111 | 2 | 6 | 0 | 0 | 3 |
+| `lib/ui/security/security_card.dart` | 109 | 2 | 2 | 0 | 0 | 2 |
 | `test/bank_api_test.dart` | 109 | 3 | 0 | 0 | 9 | 3 |
 | `lib/ui/command_palette.dart` | 100 | 6 | 2 | 1 | 0 | 3 |
 | `lib/ui/insights.dart` | 99 | 6 | 13 | 3 | 0 | 3 |
-| `lib/ui/security/lock_screen.dart` | 97 | 4 | 4 | 0 | 0 | 3 |
-| `lib/ui/security/security_card.dart` | 95 | 2 | 1 | 0 | 0 | 2 |
 | `lib/ui/settings_page.dart` | 90 | 1 | 0 | 0 | 0 | 3 |
-| `lib/main.dart` | 79 | 7 | 3 | 0 | 0 | 3 |
+| `lib/storage/stores.dart` | 85 | 27 | 0 | 0 | 0 | 3 |
+| `lib/main.dart` | 81 | 7 | 3 | 0 | 0 | 3 |
 | `test/money_test.dart` | 75 | 2 | 0 | 1 | 5 | 4 |
-| `lib/storage/stores.dart` | 69 | 21 | 0 | 0 | 0 | 3 |
 | `lib/ui/dashboard/balance_hero.dart` | 67 | 1 | 0 | 2 | 0 | 3 |
 | `lib/ui/security/pin_field.dart` | 67 | 2 | 1 | 0 | 0 | 2 |
 | `lib/ui/common.dart` | 61 | 4 | 1 | 0 | 0 | 2 |
@@ -212,6 +216,7 @@ Sorted by size inside each repo. *Nest* = deepest `{ }` nesting. A high number m
 | `lib/ui/txn_row.dart` | 48 | 1 | 0 | 0 | 0 | 2 |
 | `lib/ui/dashboard/week_flow_card.dart` | 45 | 2 | 0 | 0 | 0 | 2 |
 | `lib/ui/dashboard/quick_actions.dart` | 41 | 1 | 0 | 0 | 0 | 2 |
+| `lib/security/biometrics.dart` | 40 | 6 | 2 | 0 | 0 | 3 |
 | `lib/theme/theme_controller.dart` | 26 | 3 | 0 | 0 | 0 | 3 |
 | `lib/ui/aurora.dart` | 6 | 0 | 0 | 0 | 0 | 0 |
 | `lib/ui/aurora/motion.dart` | 4 | 1 | 0 | 0 | 0 | 0 |
@@ -232,22 +237,22 @@ Long functions hide the most surprises. These are the 12 longest in the backend.
 
 | Function | File | Starts at line | Length (lines) |
 |---|---|---:|---:|
-| `main` | `src/main.rs` | 185 | 135 |
-| `create_payout` | `src/tenant/payouts.rs` | 81 | 118 |
+| `main` | `src/main.rs` | 191 | 145 |
+| `create_payout` | `src/tenant/payouts.rs` | 84 | 118 |
 | `discrepancies` | `src/cards/settlement.rs` | 93 | 114 |
-| `transfer` | `src/bank.rs` | 260 | 112 |
+| `transfer` | `src/bank.rs` | 263 | 112 |
 | `apply_dispute_event` | `src/cards/disputes.rs` | 23 | 96 |
-| `create_collection` | `src/tenant/collections.rs` | 81 | 96 |
+| `create_collection` | `src/tenant/collections.rs` | 83 | 96 |
 | `refund` | `src/cards/refunds.rs` | 47 | 80 |
 | `apply_captured` | `src/cards.rs` | 307 | 69 |
 | `fmt` | `src/errors.rs` | 82 | 67 |
 | `apply_refund_event` | `src/cards/refunds.rs` | 164 | 62 |
-| `confirm` | `src/payments.rs` | 159 | 58 |
+| `confirm` | `src/payments.rs` | 160 | 60 |
 | `resolve_payment` | `src/cards/resolve.rs` | 25 | 53 |
 
 ## 7. How big are the functions?
 
-Of **414** backend functions: **322** are 20 lines or fewer, **78** are 21 to 50 lines, **14** are longer than 50 lines.
+Of **423** backend functions: **330** are 20 lines or fewer, **79** are 21 to 50 lines, **14** are longer than 50 lines.
 
 ## 8. Every file, and what is inside
 
@@ -260,7 +265,7 @@ Read this like a table of contents. The first column is the file, then what the 
 | `loadtest/k6.js` | Load test for the bank service (k6). It signs up customers, opens accounts, deposits, and transfers between two |  |
 | `src/api_v1.rs` | The client-facing API (`/v1`) and the operator endpoints that create clients. | `fn routes`, `struct TenantAuth` |
 | `src/audit.rs` | The audit log: a permanent record of everything an administrator does. | `fn actor_for`, `fn record`, `fn recent`, `struct AuditEntry` |
-| `src/auth.rs` | Customer login: register, log in, check a token, log out. | `fn new`, `fn register`, `fn login`, `fn login_step`, `fn start_session`, `fn logout_all`, `fn authenticate` and 12 more |
+| `src/auth.rs` | Customer login: register, log in, check a token, log out. | `fn new`, `fn with_secret_box`, `fn register`, `fn login`, `fn login_step`, `fn start_session`, `fn logout_all` and 13 more |
 | `src/bank.rs` | The rules of the bank, stored in PostgreSQL. No HTTP in here. | `fn new`, `fn open`, `fn pool`, `fn ping`, `fn open_account`, `fn get_account_for`, `fn list_accounts` and 21 more |
 | `src/cards/disputes.rs` | Disputes (chargebacks): the cardholder's bank asks for the money back. | `fn apply_dispute_event`, `fn contest_dispute`, `fn hold`, `fn set_status` |
 | `src/cards/refunds.rs` | Refunds: sending money back to the customer's card. | `fn refund`, `fn apply_refund_event`, `fn set_refund_status`, `fn reverse_refund_in`, `struct Refund` |
@@ -274,7 +279,7 @@ Read this like a table of contents. The first column is the file, then what the 
 | `src/currency.rs` | World currencies and exchange-rate math. No floating point anywhere. | `fn validate`, `fn parse_rate`, `fn format_rate`, `fn convert` |
 | `src/errors.rs` | Every failure the bank can report, and the HTTP status it maps to. | `fn is_unique_violation`, `enum BankError` |
 | `src/main.rs` | Entry point. Reads settings from environment variables, connects to |  |
-| `src/metrics.rs` | Numbers for monitoring, in the Prometheus text format (`GET /metrics`, admin token). | `fn new`, `fn request`, `fn event`, `fn set_chain_ok`, `fn chain_ok`, `fn render`, `struct Metrics` |
+| `src/metrics.rs` | Numbers for monitoring, in the Prometheus text format (`GET /metrics`, admin token). | `fn new`, `fn request`, `fn latency`, `fn event`, `fn set_chain_ok`, `fn chain_ok`, `fn render` and 1 more |
 | `src/models.rs` | The data the bank stores. No logic here. | `fn parse`, `fn as_str`, `struct Account`, `enum TransactionKind`, `struct Transaction`, `struct TransferReceipt` |
 | `src/notify.rs` | Sending a message to a person (an email or an SMS) without this program knowing which company delivers it. | `fn new`, `fn is_configured`, `fn send`, `struct Notifier` |
 | `src/payments.rs` | UPI payment sessions, stored in PostgreSQL. | `fn new`, `fn create`, `fn get`, `fn confirm`, `fn record_unmatched`, `fn unmatched_items`, `fn resolve_unmatched` and 3 more |
@@ -295,6 +300,7 @@ Read this like a table of contents. The first column is the file, then what the 
 | `src/routes/middleware.rs` | Layers around every request: security headers, request metrics, browser access (CORS), rate limits. | `fn security_headers`, `fn observe`, `fn origin_allowed`, `fn cors`, `fn rate_limit` |
 | `src/routes/mod.rs` | The HTTP endpoints. Each handler: read the request, call the bank, return JSON. | `fn router`, `struct AppState` |
 | `src/routes/upi.rs` | Adding money by UPI: payment sessions, the QR code, and the bank's signed confirmation. | `fn routes`, `struct NewSessionBody` |
+| `src/secretbox.rs` | Locking small secrets before they go into the database (used for two-factor secrets). | `fn from_hex`, `fn seal`, `fn open`, `fn is_locked`, `struct SecretBox` |
 | `src/security.rs` | Extra sign-in and payment safety for customers: two-factor codes and the MPIN. | `fn base32_encode`, `fn base32_decode`, `fn totp_code`, `fn match_step`, `fn mpin_is_acceptable`, `fn security_status`, `fn two_factor_setup` and 9 more |
 | `src/tenant/collections.rs` | Collections: money coming IN through a rail (a UPI collect request to a payer). | `fn create_collection`, `fn get_collection`, `fn list_collections`, `fn sandbox_resolve_collection`, `fn mark_collection_succeeded`, `fn mark_collection_failed`, `fn expire_collections` and 2 more |
 | `src/tenant/controls.rs` | A client's tools to control its own customers and accounts: freeze, limits, close, KYC status. | `fn tenant_settings`, `fn freeze_account`, `fn unfreeze_account`, `fn set_limits`, `fn close_account`, `fn set_kyc_status`, `fn operator_set_frozen` and 4 more |
@@ -320,6 +326,7 @@ Read this like a table of contents. The first column is the file, then what the 
 | `lib/api/bank_api.dart` | Talks to the bank backend over HTTPS. Every screen goes through this one class, so there is one | `ApiException`, `Account`, `Txn`, `StatementPage`, `LoginStep`, `SecurityStatus`, `TwoFactorSetup` and 3 more |
 | `lib/api/money.dart` | Money is always an integer in the smallest unit of a currency (paise for INR): 25000 = 250.00. | `fn formatMinor`, `fn newIdempotencyKey` |
 | `lib/main.dart` |  | `BankApp` |
+| `lib/security/biometrics.dart` | Fingerprint or face unlock, behind a small interface so it can be tested without a phone. | `Biometrics`, `LocalAuthBiometrics`, `NoBiometrics` |
 | `lib/state/app_state.dart` | What the whole app knows: who is signed in and their accounts. Screens read this and call its methods; | `AppState`, `fn defaultBaseUrl` |
 | `lib/storage/stores.dart` | Where the app keeps the sign-in token and the server address. | `TokenStore`, `SecureTokenStore`, `MemoryTokenStore`, `SettingsStore`, `PrefsSettingsStore`, `MemorySettingsStore` |
 | `lib/theme/app_theme.dart` | The app's Material theme, built from the Tailwind tokens. Components follow Material UI conventions: | `SemanticColors`, `fn buildTheme` |
@@ -358,6 +365,7 @@ Read this like a table of contents. The first column is the file, then what the 
 | `lib/ui/widgets.dart` | Reusable pieces in the Tailwind / Material UI style. Screens are assembled from these, so a design change | `Tone`, `AppCard`, `StatusChip`, `IconBadge`, `Skeleton`, `AccountsSkeleton`, `EmptyState` and 6 more |
 | `test/aurora_test.dart` |  | `fn txn`, `fn account` |
 | `test/bank_api_test.dart` |  |  |
+| `test/biometric_test.dart` | A pretend fingerprint sensor. | `FakeBiometrics`, `fn withSensor` |
 | `test/fake_bank.dart` | A pretend bank server, so the app can be tested without a network. | `FakeBank`, `fn signedInState` |
 | `test/money_test.dart` |  |  |
 | `test/security_test.dart` |  | `fn forgotPasswordTests` |

@@ -37,8 +37,8 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 11 |
-| Lines in total | 3,038 |
-| Lines of real code | 2,535 |
+| Lines in total | 3,045 |
+| Lines of real code | 2,542 |
 | Lines of comments (explanations) | 256 |
 | Functions | 50 |
 | Functions that wait (`async`) | 36 |
@@ -62,8 +62,8 @@ flowchart TB
 | `src/cards/settlement.rs` | 282 | 2 | 9 | 5 | 3 | Settlement reconciliation: does the provider's own report agree with our records? |
 | `src/cards/test_support.rs` | 138 | 0 | 0 | 0 | 0 | Helpers shared by the card tests (not part of the real server). |
 | `src/cards.rs` | 553 | 7 | 8 | 0 | 15 | Credit and debit card payments, the safe way. |
-| `src/payments.rs` | 465 | 9 | 12 | 1 | 12 | UPI payment sessions, stored in PostgreSQL. |
-| `src/receivables.rs` | 205 | 6 | 4 | 0 | 2 | Receivables: money a customer owes the bank. |
+| `src/payments.rs` | 468 | 9 | 12 | 1 | 12 | UPI payment sessions, stored in PostgreSQL. |
+| `src/receivables.rs` | 209 | 6 | 4 | 0 | 2 | Receivables: money a customer owes the bank. |
 | `src/review.rs` | 31 | 0 | 0 | 0 | 0 | Things a person must look at, in one shape, whatever part of the bank they came from. |
 | `src/upi.rs` | 142 | 8 | 2 | 1 | 6 | UPI helpers: payment links, QR codes and signed-message checks. |
 

@@ -38,13 +38,13 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 21 |
-| Lines in total | 2,931 |
-| Lines of real code | 2,675 |
-| Lines of comments (explanations) | 55 |
-| Functions | 83 |
-| Decisions: `if` | 106 |
+| Lines in total | 2,969 |
+| Lines of real code | 2,709 |
+| Lines of comments (explanations) | 57 |
+| Functions | 85 |
+| Decisions: `if` | 110 |
 | Decisions: `switch` blocks | 1 |
-| Decisions: one-line `a ? b : c` | 77 |
+| Decisions: one-line `a ? b : c` | 79 |
 | Loops (`for` + `while` + `loop`) | 15 |
 | Hidden loops (`.map`, `.filter`, ...) | 9 |
 | Types you can create | 34 |
@@ -67,10 +67,10 @@ flowchart TB
 | `lib/ui/home_shell.dart` | 159 | 4 | 4 | 0 | 0 | The frame around the signed-in app: the top bar, the menu (side rail or bottom bar) and which page shows. |
 | `lib/ui/login_screen.dart` | 377 | 10 | 15 | 0 | 0 | The sign-in and sign-up screen, with the extra step for the one-time code. |
 | `lib/ui/security/forgot_password.dart` | 191 | 6 | 10 | 0 | 0 | Forgot password: ask for a code by email, then type the code and a new password. |
-| `lib/ui/security/lock_screen.dart` | 108 | 4 | 4 | 0 | 0 | Covers the app until the MPIN is entered. |
+| `lib/ui/security/lock_screen.dart` | 132 | 6 | 7 | 0 | 0 | Covers the app until the MPIN is entered. |
 | `lib/ui/security/mpin_dialogs.dart` | 116 | 2 | 6 | 0 | 0 | Setting or changing the MPIN, and signing out everywhere. |
 | `lib/ui/security/pin_field.dart` | 74 | 2 | 1 | 0 | 0 | The 6-digit MPIN box and the dialog that asks for it. |
-| `lib/ui/security/security_card.dart` | 104 | 2 | 1 | 0 | 0 | The Settings card: two-factor, MPIN, sign out everywhere. |
+| `lib/ui/security/security_card.dart` | 118 | 2 | 2 | 0 | 0 | The Settings card: two-factor, MPIN, sign out everywhere. |
 | `lib/ui/security/two_factor_dialogs.dart` | 164 | 3 | 7 | 0 | 0 | Turning two-factor on and off, and the one-time recovery codes. |
 | `lib/ui/security_ui.dart` | 8 | 0 | 0 | 0 | 0 | MPIN and two-factor screens. Each piece lives in its own file under |
 | `lib/ui/send_money_page.dart` | 287 | 7 | 17 | 4 | 0 | "Send money": choose from and to, type an amount, confirm, and enter the MPIN if one is set. |
@@ -88,7 +88,7 @@ flowchart TB
 | **Settings** | `settings_page.dart` | who you are, light/dark, the **Security card**, the server address, sign out | theme controller, `signOut` | `email`, `security` |
 | **Search palette** | `command_palette.dart` | type to filter: send, add money, open account, go to Home/Settings, toggle dark, refresh, sign out; **Enter** runs the first match | the chosen action | - |
 | **Forgot password** | `security/forgot_password.dart` | step 1: email; step 2: the emailed code and a new password (at least 12 characters, checked before anything is sent); then "Back to sign in". Reached from "Forgot password?" on the sign-in screen | `api.requestPasswordReset`, `api.confirmPasswordReset` | - |
-| **Lock screen** | `security/lock_screen.dart` | asks for the MPIN | `unlock` | `email` |
+| **Lock screen** | `security/lock_screen.dart` | asks for the MPIN; if fingerprint/face unlock is on, asks the sensor once on its own and shows a "Use fingerprint or face" button | `unlock`, `unlockWithBiometrics` | `email`, `biometricUnlockOn` |
 | **Two-factor and MPIN** | `security/` | enable (QR + secret + code, then the **recovery codes shown once**), disable (password + code), set or change the MPIN (typed twice), sign out everywhere | `api.twoFactor*`, `setMpin`, `signOutEverywhere` | `security` |
 
 ## The five-line shape of a screen

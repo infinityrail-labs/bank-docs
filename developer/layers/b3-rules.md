@@ -35,8 +35,8 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 5 |
-| Lines in total | 1,530 |
-| Lines of real code | 1,263 |
+| Lines in total | 1,537 |
+| Lines of real code | 1,270 |
 | Lines of comments (explanations) | 152 |
 | Functions | 45 |
 | Functions that wait (`async`) | 27 |
@@ -53,7 +53,7 @@ flowchart TB
 ## The files
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
-| `src/bank.rs` | 981 | 32 | 27 | 6 | 21 | The rules of the bank, stored in PostgreSQL. No HTTP in here. |
+| `src/bank.rs` | 988 | 32 | 27 | 6 | 21 | The rules of the bank, stored in PostgreSQL. No HTTP in here. |
 | `src/controls.rs` | 68 | 2 | 4 | 0 | 0 | Who may send money out, and how much. Enforced inside the same database transaction that |
 | `src/currency.rs` | 130 | 5 | 5 | 0 | 4 | World currencies and exchange-rate math. No floating point anywhere. |
 | `src/errors.rs` | 216 | 4 | 1 | 0 | 0 | Every failure the bank can report, and the HTTP status it maps to. |

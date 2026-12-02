@@ -35,26 +35,26 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 3 |
-| Lines in total | 416 |
-| Lines of real code | 332 |
-| Lines of comments (explanations) | 38 |
-| Functions | 16 |
+| Lines in total | 469 |
+| Lines of real code | 377 |
+| Lines of comments (explanations) | 42 |
+| Functions | 17 |
 | Functions that wait (`async`) | 2 |
-| Decisions: `if` | 12 |
+| Decisions: `if` | 13 |
 | Decisions: `match` blocks, with their branches | 6, 18 branches |
-| Loops (`for` + `while` + `loop`) | 6 |
+| Loops (`for` + `while` + `loop`) | 8 |
 | Hidden loops (`.map`, `.filter`, ...) | 0 |
-| Types you can create | 6 |
+| Types you can create | 7 |
 | Database questions (`sqlx::query`) | 0 |
-| Automated tests | 7 |
+| Automated tests | 8 |
 | Deepest `{ }` nesting in any file | 8 |
-| Longest functions | `spawn` (32 lines); `anchor_and_verify` (25 lines); `recover_all` (18 lines) |
+| Longest functions | `spawn` (32 lines); `render` (27 lines); `anchor_and_verify` (25 lines) |
 
 ## The files
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
 | `src/chain.rs` | 188 | 7 | 3 | 1 | 4 | A tamper-evident ledger: a hash chain ("blockchain") of every transaction. |
-| `src/metrics.rs` | 81 | 6 | 0 | 3 | 1 | Numbers for monitoring, in the Prometheus text format (`GET /metrics`, admin token). |
+| `src/metrics.rs` | 134 | 7 | 1 | 5 | 2 | Numbers for monitoring, in the Prometheus text format (`GET /metrics`, admin token). |
 | `src/worker.rs` | 147 | 3 | 9 | 2 | 2 | Background jobs that run while the server is up: |
 
 ## The hash chain (`chain.rs`)
@@ -116,6 +116,7 @@ The `ops/` folder (see [operations](o1-operations.md)) holds the alert rules, th
 
 - `fn new() -> Metrics`
 - `fn request(&self, route: &str, status: u16)`
+- `fn latency(&self, seconds: f64)`: Record how long one request took.
 - `fn event(&self, name: &str)`: Count something that happened, e.g.
 - `fn set_chain_ok(&self, ok: bool)`
 - `fn chain_ok(&self) -> bool`
@@ -142,8 +143,9 @@ The `ops/` folder (see [operations](o1-operations.md)) holds the alert rules, th
 - Deleting a block is detected
 - Rewriting a block and its hash still breaks the next link
 
-**`src/metrics.rs`** (1)
+**`src/metrics.rs`** (2)
 
+- Latency is a cumulative histogram
 - Renders counters and gauges
 
 **`src/worker.rs`** (2)
