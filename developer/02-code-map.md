@@ -11,26 +11,26 @@
 | | Backend (Rust) | Customer app (Dart) | Web consoles (JavaScript) |
 |---|---:|---:|---:|
 | Files | 52 | 48 | 4 |
-| Lines in total | 13,567 | 7,708 | 854 |
-| Lines of real code | 11,224 | 6,800 | 762 |
-| Lines of comments (explanations) | 1,125 | 220 | 20 |
-| Functions | 427 | 317 | 251 |
-| of which wait for something (async) | 274 | 153 | - |
-| Decisions: `if` | 248 | 195 | 45 |
-| Decisions: `match` / `switch` blocks | 83 | 7 | - |
-| ...their branches (`=>` arms) | 345 | - | - |
+| Lines in total | 13,788 | 7,708 | 854 |
+| Lines of real code | 11,399 | 6,800 | 762 |
+| Lines of comments (explanations) | 1,154 | 220 | 20 |
+| Functions | 435 | 317 | 251 |
+| of which wait for something (async) | 276 | 153 | - |
+| Decisions: `if` | 251 | 195 | 45 |
+| Decisions: `match` / `switch` blocks | 85 | 7 | - |
+| ...their branches (`=>` arms) | 350 | - | - |
 | Decisions: one-line `a ? b : c` | - | 146 | 91 |
-| Loops: `for` | 46 | 41 | 5 |
+| Loops: `for` | 47 | 41 | 5 |
 | Loops: `while` | 1 | 1 | 0 |
 | Loops: plain `loop` | 2 | - | - |
-| Hidden loops (`.map`, `.filter`, `.fold`...) | 87 | 37 | 32 |
-| Types you can create (struct/class/enum/trait) | 125 | 94 | - |
-| Database questions (`sqlx::query`) | 223 | - | - |
-| Automated tests | 208 | 80 | - |
+| Hidden loops (`.map`, `.filter`, `.fold`...) | 92 | 37 | 32 |
+| Types you can create (struct/class/enum/trait) | 126 | 94 | - |
+| Database questions (`sqlx::query`) | 225 | - | - |
+| Automated tests | 212 | 80 | - |
 | Risky shortcuts (`unwrap` / `expect`) in production code | 3 | - | - |
 | `unsafe` blocks | 0 | - | - |
 
-*Backend: about 28% of all Rust lines are tests (the 208 tests above, in `#[cfg(test)]` blocks at the bottom of files and in the test-only files `tests.rs`, `testutil.rs` and `test_support.rs`). The structure counts above (functions, decisions, loops) describe the real program only, not the tests.*
+*Backend: about 28% of all Rust lines are tests (the 212 tests above, in `#[cfg(test)]` blocks at the bottom of files and in the test-only files `tests.rs`, `testutil.rs` and `test_support.rs`). The structure counts above (functions, decisions, loops) describe the real program only, not the tests.*
 *SDKs (`bank-sdks`): 4 files, 413 lines of real code.*
 
 ## 2. What the words mean
@@ -56,16 +56,16 @@ A *layer* is a group of files that do one kind of job. A request travels through
 
 | Layer | Files | Code lines | Functions | `if` | Loops (for+while+loop) | Types | Database questions | Tests |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1  Start-up and wiring | 1 | 245 | 9 | 8 | 0 | 0 | 2 | 0 |
+| 1  Start-up and wiring | 1 | 273 | 11 | 9 | 0 | 0 | 2 | 0 |
 | 2  HTTP reception desk | 12 | 1,596 | 124 | 21 | 0 | 42 | 0 | 2 |
 | 3  Banking rules (the cashier) | 5 | 1,270 | 45 | 37 | 6 | 7 | 34 | 25 |
-| 4  Security and records | 6 | 1,298 | 55 | 38 | 5 | 9 | 47 | 32 |
+| 4  Security and records | 6 | 1,379 | 56 | 39 | 6 | 9 | 49 | 34 |
 | 5  Money in: UPI, cards, owed money, review | 11 | 2,542 | 50 | 57 | 11 | 24 | 58 | 66 |
 | 6  Platform for companies (tenants, payouts, webhooks) | 9 | 3,335 | 93 | 64 | 19 | 21 | 82 | 59 |
 | 7  Bank connections (rails) | 3 | 470 | 30 | 8 | 0 | 14 | 0 | 12 |
 | 8  Ledger integrity, monitoring, background jobs | 3 | 377 | 17 | 13 | 8 | 7 | 0 | 8 |
 | 9  Test helpers | 1 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
-| other | 1 | 79 | 4 | 2 | 0 | 1 | 0 | 4 |
+| other | 1 | 145 | 9 | 3 | 0 | 2 | 0 | 6 |
 
 ### Customer app (Dart / Flutter)
 
@@ -114,7 +114,7 @@ Sorted by size inside each repo. *Nest* = deepest `{ }` nesting. A high number m
 |---|---:|---:|---:|---:|---:|---:|
 | `src/tenant/tests.rs` | 1,087 | 0 | 0 | 0 | 51 | 0 |
 | `src/bank.rs` | 829 | 32 | 27 | 6 | 21 | 5 |
-| `src/security.rs` | 641 | 23 | 20 | 4 | 12 | 4 |
+| `src/security.rs` | 722 | 24 | 21 | 5 | 14 | 5 |
 | `src/api_v1.rs` | 604 | 55 | 0 | 0 | 0 | 3 |
 | `src/tenant/mod.rs` | 555 | 33 | 13 | 2 | 0 | 4 |
 | `src/cards.rs` | 446 | 7 | 8 | 0 | 15 | 5 |
@@ -127,8 +127,8 @@ Sorted by size inside each repo. *Nest* = deepest `{ }` nesting. A high number m
 | `src/auth.rs` | 292 | 19 | 7 | 0 | 9 | 4 |
 | `src/tenant/collections.rs` | 290 | 9 | 10 | 1 | 0 | 4 |
 | `src/cards/disputes.rs` | 286 | 5 | 6 | 0 | 10 | 6 |
+| `src/main.rs` | 273 | 11 | 9 | 0 | 0 | 4 |
 | `src/cards/settlement.rs` | 249 | 2 | 9 | 5 | 3 | 5 |
-| `src/main.rs` | 245 | 9 | 8 | 0 | 0 | 4 |
 | `src/cards/resolve.rs` | 212 | 4 | 6 | 0 | 5 | 6 |
 | `src/rails/mod.rs` | 206 | 12 | 3 | 0 | 5 | 4 |
 | `ui/operator.js` | 204 | 75 | 6 | 1 | 0 | 7 |
@@ -141,6 +141,7 @@ Sorted by size inside each repo. *Nest* = deepest `{ }` nesting. A high number m
 | `src/tenant/routing.rs` | 163 | 6 | 5 | 5 | 0 | 5 |
 | `src/rails/router.rs` | 157 | 9 | 1 | 0 | 4 | 3 |
 | `src/routes/auth.rs` | 154 | 15 | 1 | 0 | 0 | 2 |
+| `src/secretbox.rs` | 145 | 9 | 3 | 0 | 6 | 3 |
 | `src/chain.rs` | 144 | 7 | 3 | 1 | 4 | 4 |
 | `src/cards/report.rs` | 138 | 2 | 0 | 4 | 2 | 5 |
 | `src/routes/middleware.rs` | 135 | 6 | 10 | 0 | 1 | 4 |
@@ -153,7 +154,6 @@ Sorted by size inside each repo. *Nest* = deepest `{ }` nesting. A high number m
 | `src/models.rs` | 99 | 2 | 0 | 0 | 0 | 3 |
 | `src/currency.rs` | 93 | 5 | 5 | 0 | 4 | 2 |
 | `src/routes/upi.rs` | 83 | 5 | 1 | 0 | 0 | 4 |
-| `src/secretbox.rs` | 79 | 4 | 2 | 0 | 4 | 3 |
 | `src/ratelimit.rs` | 77 | 3 | 5 | 0 | 4 | 3 |
 | `src/audit.rs` | 76 | 3 | 0 | 1 | 2 | 3 |
 | `src/ui.rs` | 60 | 2 | 0 | 0 | 1 | 2 |
@@ -237,7 +237,7 @@ Long functions hide the most surprises. These are the 12 longest in the backend.
 
 | Function | File | Starts at line | Length (lines) |
 |---|---|---:|---:|
-| `main` | `src/main.rs` | 191 | 145 |
+| `main` | `src/main.rs` | 226 | 147 |
 | `create_payout` | `src/tenant/payouts.rs` | 84 | 118 |
 | `discrepancies` | `src/cards/settlement.rs` | 93 | 114 |
 | `transfer` | `src/bank.rs` | 263 | 112 |
@@ -252,7 +252,7 @@ Long functions hide the most surprises. These are the 12 longest in the backend.
 
 ## 7. How big are the functions?
 
-Of **423** backend functions: **330** are 20 lines or fewer, **79** are 21 to 50 lines, **14** are longer than 50 lines.
+Of **431** backend functions: **337** are 20 lines or fewer, **80** are 21 to 50 lines, **14** are longer than 50 lines.
 
 ## 8. Every file, and what is inside
 
@@ -300,8 +300,8 @@ Read this like a table of contents. The first column is the file, then what the 
 | `src/routes/middleware.rs` | Layers around every request: security headers, request metrics, browser access (CORS), rate limits. | `fn security_headers`, `fn observe`, `fn origin_allowed`, `fn cors`, `fn rate_limit` |
 | `src/routes/mod.rs` | The HTTP endpoints. Each handler: read the request, call the bank, return JSON. | `fn router`, `struct AppState` |
 | `src/routes/upi.rs` | Adding money by UPI: payment sessions, the QR code, and the bank's signed confirmation. | `fn routes`, `struct NewSessionBody` |
-| `src/secretbox.rs` | Locking small secrets before they go into the database (used for two-factor secrets). | `fn from_hex`, `fn seal`, `fn open`, `fn is_locked`, `struct SecretBox` |
-| `src/security.rs` | Extra sign-in and payment safety for customers: two-factor codes and the MPIN. | `fn base32_encode`, `fn base32_decode`, `fn totp_code`, `fn match_step`, `fn mpin_is_acceptable`, `fn security_status`, `fn two_factor_setup` and 9 more |
+| `src/secretbox.rs` | Locking small secrets before they go into the database (used for two-factor secrets), with key rotation. | `fn from_hex`, `fn with_previous`, `fn seal`, `fn open`, `fn is_current`, `fn current_id`, `fn is_locked` and 1 more |
+| `src/security.rs` | Extra sign-in and payment safety for customers: two-factor codes and the MPIN. | `fn base32_encode`, `fn base32_decode`, `fn totp_code`, `fn match_step`, `fn mpin_is_acceptable`, `fn security_status`, `fn rotate_two_factor_secrets` and 10 more |
 | `src/tenant/collections.rs` | Collections: money coming IN through a rail (a UPI collect request to a payer). | `fn create_collection`, `fn get_collection`, `fn list_collections`, `fn sandbox_resolve_collection`, `fn mark_collection_succeeded`, `fn mark_collection_failed`, `fn expire_collections` and 2 more |
 | `src/tenant/controls.rs` | A client's tools to control its own customers and accounts: freeze, limits, close, KYC status. | `fn tenant_settings`, `fn freeze_account`, `fn unfreeze_account`, `fn set_limits`, `fn close_account`, `fn set_kyc_status`, `fn operator_set_frozen` and 4 more |
 | `src/tenant/fees.rs` | What a client pays for using the platform, per rail, set by the operator per client. | `fn compute_fee`, `fn fee_schedule`, `fn set_fee_schedule`, `fn quote_fee`, `fn billing`, `fn operator_billing`, `fn fee_for_in` and 7 more |

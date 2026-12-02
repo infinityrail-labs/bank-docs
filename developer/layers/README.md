@@ -55,10 +55,10 @@ flowchart TB
 
 | Layer | Files | Code lines | Functions | `if` | Loops | Tests |
 |---|---:|---:|---:|---:|---:|---:|
-| [Layer 1: Start-up](b1-startup.md) | 1 | 245 | 9 | 8 | 0 | 0 |
+| [Layer 1: Start-up](b1-startup.md) | 1 | 273 | 11 | 9 | 0 | 0 |
 | [Layer 2: The HTTP reception desk](b2-http.md) | 12 | 1,596 | 124 | 21 | 0 | 2 |
 | [Layer 3: Banking rules, the cashier](b3-rules.md) | 5 | 1,270 | 45 | 37 | 6 | 25 |
-| [Layer 4: Security and records](b4-security.md) | 6 | 1,298 | 55 | 38 | 5 | 32 |
+| [Layer 4: Security and records](b4-security.md) | 6 | 1,379 | 56 | 39 | 6 | 34 |
 | [Layer 5: Money in, from UPI and cards](b5-money-in.md) | 11 | 2,542 | 50 | 57 | 11 | 66 |
 | [Layer 6: The platform for companies](b6-platform.md) | 9 | 3,335 | 93 | 64 | 19 | 59 |
 | [Layer 7: Rails, the roads to other banks](b7-rails.md) | 3 | 470 | 30 | 8 | 0 | 12 |

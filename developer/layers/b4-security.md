@@ -38,19 +38,19 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 6 |
-| Lines in total | 1,580 |
-| Lines of real code | 1,298 |
-| Lines of comments (explanations) | 124 |
-| Functions | 55 |
-| Functions that wait (`async`) | 25 |
-| Decisions: `if` | 38 |
-| Decisions: `match` blocks, with their branches | 11, 28 branches |
-| Loops (`for` + `while` + `loop`) | 5 |
+| Lines in total | 1,674 |
+| Lines of real code | 1,379 |
+| Lines of comments (explanations) | 130 |
+| Functions | 56 |
+| Functions that wait (`async`) | 26 |
+| Decisions: `if` | 39 |
+| Decisions: `match` blocks, with their branches | 12, 30 branches |
+| Loops (`for` + `while` + `loop`) | 6 |
 | Hidden loops (`.map`, `.filter`, ...) | 18 |
 | Types you can create | 9 |
-| Database questions (`sqlx::query`) | 47 |
-| Automated tests | 32 |
-| Deepest `{ }` nesting in any file | 4 |
+| Database questions (`sqlx::query`) | 49 |
+| Automated tests | 34 |
+| Deepest `{ }` nesting in any file | 5 |
 | Longest functions | `confirm_password_reset` (53 lines); `verify_mpin` (34 lines); `login_step` (33 lines) |
 
 ## The files
@@ -61,7 +61,7 @@ flowchart TB
 | `src/notify.rs` | 54 | 3 | 2 | 0 | 0 | Sending a message to a person (an email or an SMS) without this program knowing which company delivers it. |
 | `src/ratelimit.rs` | 103 | 3 | 5 | 0 | 4 | A simple per-client request limiter: "at most N requests per minute per bucket". |
 | `src/reset.rs` | 214 | 4 | 4 | 0 | 5 | Forgot-password, in plain words. |
-| `src/security.rs` | 745 | 23 | 20 | 4 | 12 | Extra sign-in and payment safety for customers: two-factor codes and the MPIN. |
+| `src/security.rs` | 839 | 24 | 21 | 5 | 14 | Extra sign-in and payment safety for customers: two-factor codes and the MPIN. |
 
 ## Passwords and sessions (`auth.rs`)
 - **Passwords** are never stored. Only an **Argon2id** hash is (a deliberately slow scramble: guessing billions per second is impossible even for someone who steals the database). Length rule: 12 to 128 characters (`WeakPassword` otherwise).
@@ -97,10 +97,10 @@ flowchart TB
 
 `notify.rs` is the only place that talks to the outside world for messages. With `NOTIFY_URL` set it POSTs `{"channel","to","subject","text"}` (and an optional bearer token) and treats any 2xx as sent; failures are logged, never shown to the caller. With no `NOTIFY_URL` it writes the message, **including the code**, to the server log: fine on a laptop, never in production (the server warns at start-up).
 
-**Honest limits** (also in `docs/CUSTOMER_SECURITY.md`): a 6-digit PIN is weak on its own; the lockout is what protects it. A 6-digit reset code is guessable in principle, which is why it dies after 5 tries and 10 minutes. TOTP secrets are locked with AES-256-GCM only when `SECRET_ENCRYPTION_KEY` is set (`secretbox.rs`; plain text otherwise), with an application-held key, not a hardware-protected one. No real email or SMS company is connected: you must provide the gateway behind `NOTIFY_URL`. SMS codes and biometric unlock are **not built**.
+**Honest limits** (also in `docs/CUSTOMER_SECURITY.md`): a 6-digit PIN is weak on its own; the lockout is what protects it. A 6-digit reset code is guessable in principle, which is why it dies after 5 tries and 10 minutes. TOTP secrets are locked with AES-256-GCM only when `SECRET_ENCRYPTION_KEY` is set (`secretbox.rs`; plain text otherwise), with an application-held key (rotatable, but not hardware-protected). No real email or SMS company is connected: you must provide the gateway behind `NOTIFY_URL`. SMS codes and biometric unlock are **not built**.
 
 ## Locking secrets in the database (`secretbox.rs`)
-Two-factor secrets are small and valuable: whoever has one can make the person's codes. With `SECRET_ENCRYPTION_KEY` set, each secret is locked with **AES-256-GCM** before it is saved: a fresh random nonce every time, and the user's id mixed in so a locked secret copied into another person's row refuses to open. Stored text looks like `enc1:...` (the `1` lets the method change later). Old plain secrets still work and are locked the next time they are used, so turning the key on locks nobody out. If a locked secret cannot be opened (no key, wrong key, damaged), the answer is an **internal error**, never a guess. **Keep the key away from the database backups.** A leaked key plus a leaked database makes the secrets readable, and a lost key means people set two-factor up again.
+Two-factor secrets are small and valuable: whoever has one can make the person's codes. With `SECRET_ENCRYPTION_KEY` set, each secret is locked with **AES-256-GCM** before it is saved: a fresh random nonce every time, and the user's id mixed in so a locked secret copied into another person's row refuses to open. Stored text looks like `enc1:...` (the `1` lets the method change later). Old plain secrets still work and are locked the next time they are used, so turning the key on locks nobody out. **Rotation:** the stored text is `enc2:<key id>:...`, where the id (a fingerprint of the key) says which key locked it. Put the new key in `SECRET_ENCRYPTION_KEY` and keep the old one in `SECRET_ENCRYPTION_KEY_PREVIOUS`: old secrets still open and are re-locked on use, and `bank_backend rotate-secrets` re-locks the rest and says how many it could not open. Only when that says `failed: 0` may the old key go. If a locked secret cannot be opened (no key, wrong key, damaged), the answer is an **internal error**, never a guess. **Keep the key away from the database backups.** A leaked key plus a leaked database makes the secrets readable, and a lost key means people set two-factor up again.
 
 ## Rate limiting (`ratelimit.rs`)
 A tiny in-memory counter: for each (caller, bucket) it counts requests in the current 60-second window and answers "wait N seconds" when the limit is reached. Memory is bounded (at most 50,000 tracked pairs; old ones are dropped). It is **per server process**: if you run several copies behind a load balancer, limit at the proxy as well. The buckets and numbers are in [layer 2](b2-http.md).
@@ -188,6 +188,7 @@ Three rules, all visible in the code:
 - `fn match_step(secret: &[u8], code: &str, now: u64) -> Option<u64>`: Which step (if any) a typed code matches, allowing one step either side for clock drift.
 - `fn mpin_is_acceptable(mpin: &str) -> bool`: 6 digits, and not an easy guess.
 - `async fn security_status(&self, user_id: Uuid) -> Result<SecurityStatus, BankError>`
+- `async fn rotate_two_factor_secrets(&self) -> Result<(u64, u64, u64), BankError>`: Re-lock EVERY two-factor secret with the current key (used by `bank_backend rotate-secrets`).
 - `async fn two_factor_setup(&self, user_id: Uuid) -> Result<TwoFactorSetup, BankError>`: Step 1: make a secret.
 - `async fn two_factor_enable(&self, user_id: Uuid, code: &str, now: u64) -> Result<Vec<String>, BankError>`: Step 2: prove the app works by typing a code.
 - `async fn two_factor_disable(&self, user_id: Uuid, password: &str, code: &str, now: u64) -> Result<(), BankError>`: Turning it off needs the password AND a current code (or a recovery code).
@@ -201,7 +202,7 @@ Three rules, all visible in the code:
 ## Everything that can go wrong in this layer
 | Failure | What the person reads | HTTP | Raised how often, in which files |
 |---|---|---:|---|
-| `Internal` | internal error | 500 | 11: `auth.rs`, `reset.rs`, `security.rs` |
+| `Internal` | internal error | 500 | 12: `auth.rs`, `reset.rs`, `security.rs` |
 | `Unauthenticated` | login required | 401 | 8: `auth.rs`, `security.rs` |
 | `InvalidCode` | wrong or expired code | 401 | 8: `reset.rs`, `security.rs` |
 | `InvalidCredentials` | wrong email or password | 401 | 3: `auth.rs`, `security.rs` |
@@ -220,7 +221,7 @@ Three rules, all visible in the code:
 ## Database tables
 | Table | Queries | Files |
 |---|---:|---|
-| `users` | 22 | `auth.rs`, `reset.rs`, `security.rs` |
+| `users` | 24 | `auth.rs`, `reset.rs`, `security.rs` |
 | `mfa_challenges` | 7 | `reset.rs`, `security.rs` |
 | `auth_sessions` | 6 | `auth.rs`, `reset.rs` |
 | `password_resets` | 6 | `reset.rs` |
@@ -262,7 +263,7 @@ What each table holds: [the database guide](../06-database-guide.md).
 - Wrong codes lock the code and old codes expire
 - A weak new password is refused before the code is spent
 
-**`src/security.rs`** (12)
+**`src/security.rs`** (14)
 
 - Matches the rfc 6238 test vectors
 - Base32 round trips
@@ -271,6 +272,8 @@ What each table holds: [the database guide](../06-database-guide.md).
 - Two factor full flow setup login and one time codes
 - Two factor secrets are locked in the database and still work
 - Turning the key on does not lock out existing people and upgrades their secret
+- Rotating the key relocks every secret and nobody is locked out
+- The rotate command relocks secrets that were not used and counts the unopenable
 - A locked secret is never guessed without the right key
 - Recovery codes work once and a challenge expires or locks
 - Turning two factor off needs password and a code

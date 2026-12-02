@@ -94,6 +94,8 @@ The app (`bank-app`) CI runs `flutter analyze`, `flutter test` and a web build, 
 - **Branch rules:** `main` cannot be force-pushed or deleted. Required checks are set on the code repos; a solo maintainer can still push as admin.
 - **`deploy/kubernetes/app.yaml`:** three copies, rolling updates that never drop below two (`maxUnavailable: 0` and a disruption budget), autoscaling at 70% CPU, health probes, a read-only root file system, no privilege escalation, and a network policy. The database is **not** in it: use a managed PostgreSQL. Steps are in `docs/DEPLOY.md`.
 - **`loadtest/k6.js`:** a k6 script that hammers transfers between two hot accounts. A laptop run measured about 50 transfers per second with a 95th-percentile answer of 37 ms and no errors. That is a smoke test, **not** a capacity plan.
+- **Central logs:** the `ops` profile also starts **Loki** (keeps 31 days on local disk) and **Promtail** (reads the containers' log files read-only, never the Docker socket) with a Loki data source in Grafana. Search by `level` or by the `x-request-id` every response carries. Checked end to end with a test container.
+- **Platform builds (app repo):** `platforms.yml` builds the Flutter app for Android, Linux, Windows (on Visual Studio 2022), macOS and iOS (unsigned) on every push. It proves the app compiles everywhere, not that it runs.
 - **`AGENTS.md`** in every repo: one set of instructions for any coding agent or person (Claude, GPT, Gemini, Copilot); `CLAUDE.md` and `GEMINI.md` only point to it.
 
 ## The runbook
