@@ -73,7 +73,7 @@ flowchart TB
 - Run: `flutter test` and `flutter analyze` (the CI pins Flutter 3.47.9, because a newer one can add new warnings by itself).
 
 ## Not built (honest list)
-Forgot-password works through an emailed code (it needs the server's `NOTIFY_URL` to send real email). Fingerprint or face unlock exists (`security/biometrics.dart`, off by default; it only opens the lock screen and never replaces the MPIN for payments) but was tested with a fake sensor, not a real phone. No SMS codes, no push notifications, no certificate pinning. Built here: web, the Android APK (debug-signed unless you add `android/key.properties`) and a Linux desktop release, none run on a real device or desktop session. iOS, macOS and Windows were **not built**. Payees by name or phone number do not exist yet: you send to a full account id.
+Forgot-password works through an emailed code (it needs the server's `NOTIFY_URL` to send real email). Fingerprint or face unlock exists (`security/biometrics.dart`, off by default; it only opens the lock screen and never replaces the MPIN for payments) but was tested with a fake sensor, not a real phone. No SMS codes, no push notifications, no certificate pinning. CI builds the app for Android, Linux, Windows, macOS and iOS (iOS and macOS unsigned, the APK debug-signed unless you add `android/key.properties`). That proves it compiles; nothing has been run on a real phone or desktop session. Payees by name or phone number do not exist yet: you send to a full account id.
 
 ## Code style the project follows
 - Every screen file starts with one plain sentence saying what it is for.
