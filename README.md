@@ -88,3 +88,6 @@ python3 capture/videos.py all
 ```
 The demo data is fake. **Nothing here moves real money**: no real bank is connected, and live mode refuses requests until
 a licensed partner bank is.
+
+## License
+MIT. See [LICENSE](LICENSE). It covers the documentation, the pictures and videos, and the scripts in this repository.
