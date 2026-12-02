@@ -35,10 +35,10 @@ Each says what is finished and what is left.
 | Secrets in a key manager, with rotation | Security | Done: two-factor secrets locked with AES-256-GCM, key ids, previous keys and a rotate-secrets command (212 tests). Left: the key is still application-held; moving keys into a cloud KMS/HSM needs a cloud account and a decision on which. No other reversible secrets are stored (passwords, MPINs and API keys are one-way hashes). |
 | Real email and SMS gateway | Product | Done: tested reference email gateway. Left, needs a decision: choose a real mail and SMS provider and deploy the gateway; build SMS one-time codes (phone numbers, verification, a second-factor channel). |
 | Biometric unlock in the app | App | Done in code and tested with a fake sensor; the APK has the permission and iOS has the usage text. Left, needs hardware: try it on a real Android phone and an iPhone. |
-| Mobile and desktop builds | App | Done: all five platforms build in CI on every push (Android, Linux, Windows, macOS, iOS unsigned); Android release signing reads android/key.properties. Left, and not doable from code: create and safeguard your Android upload key, an Apple developer account to sign iOS/macOS, run on real devices, store listings. |
+| Mobile and desktop builds | App | Done: all five platforms build in CI on every push; Android release signing reads android/key.properties. Left: create and safeguard your Android upload key, run on real Android and Windows/Linux machines, store listings. iOS and macOS signing is tracked separately and deferred (no Apple account). |
 | Alert routing, log aggregation and SLOs | Operations | Done: SLOs and burn-rate alerts, PagerDuty/email routing examples, central logs (Loki + Promtail, verified end to end). Left, needs people: connect Alertmanager to a real on-call person, agree the targets with clients, plan log retention and access control for real money. |
 
-## Needs people outside the code (3)
+## Needs people outside the code (4)
 
 These are not coding tasks. They need a partner bank, lawyers or auditors.
 
@@ -47,6 +47,7 @@ These are not coding tasks. They need a partner bank, lawyers or auditors.
 | Connect a real bank (rail adapter + certification) | Compliance | Needs a licensed partner or sponsor bank, their sandbox, the real adapter behind the Rail trait, and their sign-off. Until then live mode moves no money. |
 | Regulatory and licensing route | Compliance | KYC/AML process, transaction monitoring, suspicious-activity reporting, licence or partner model, data-localisation rules. Needs legal advice. |
 | Card issuing | Compliance | Needs a card-issuing sponsor bank and PCI certification. |
+| iOS and macOS: signing and App Store (needs an Apple Developer account) | App | DEFERRED. No Apple hardware or account yet. CI already builds iOS and macOS unsigned on every push, so they will not silently break. When wanted: join the Apple Developer Program, create signing certificates and an App Store listing, test Face ID on a real iPhone, run on a real Mac. Until then ship web, Android, Windows and Linux. |
 
 ## Remaining engineering and operations work (15)
 
@@ -114,6 +115,7 @@ These dates are a **proposal for planning**, not a promise. They assume one smal
 | Connect a real bank (rail adapter + certification) | Todo | Compliance | 2026-12-07 | 2027-06-30 |
 | Regulatory and licensing route | Todo | Compliance | 2026-12-07 | 2027-06-30 |
 | Card issuing | Todo | Compliance | 2027-07-01 | 2027-12-31 |
+| iOS and macOS: signing and App Store (needs an Apple Developer account) | Todo | App | 2027-07-01 | 2027-09-30 |
 
 ## How to use this page
 
