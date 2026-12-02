@@ -4,7 +4,7 @@ Last generated: 2026-12-02 from the organisation's GitHub Project board, "Infini
 
 > **The honest summary:** the software is built, tested and published, but **no real bank is connected and live mode moves no money**. It is a sandbox platform, not a bank. The items under "Needs people outside the code" must happen before real money is ever involved.
 
-## Done (15)
+## Done (16)
 
 | Item | Area | What it covers |
 |---|---|---|
@@ -21,10 +21,11 @@ Last generated: 2026-12-02 from the organisation's GitHub Project board, "Infini
 | Licence and community files | Docs | MIT, CONTRIBUTING.md, SECURITY.md and an agent-neutral AGENTS.md in every repo; CLAUDE.md, GEMINI.md and Copilot files point to it. |
 | Public release under the organisation name | Docs | Four public repos, commits authored as Infinity Rail Labs, organisation profile README. |
 | Android release APK built | App | Built once, 54 MB, debug-signed: testing only. |
+| Review app and SDK Dependabot PRs | Operations | Done. App and SDK action bumps, flutter_lints 6 and flutter_secure_storage 11 are applied (tests and builds pass). The two platform PRs that remain are tracked as their own items. |
 | Migrate to axum 0.8 | Platform | Done. Routes use {id} syntax, the Rail trait uses the async-trait crate. 200 tests pass. |
 | Migrate to sqlx 0.9 | Platform | Done. All 23 dynamic SQL strings were audited (only compile-time column lists are inserted; every user value is a bound parameter) and marked AssertSqlSafe. The rsa audit exception was dropped. |
 
-## In progress: partly done (6)
+## In progress: partly done (5)
 
 Each says what is finished and what is left.
 
@@ -34,7 +35,6 @@ Each says what is finished and what is left.
 | Real email and SMS gateway | Product | Done: a tested reference email gateway (tools/notify-gateway). Left: choose and connect a real mail/SMS provider, deploy the gateway, SMS one-time codes (not built). |
 | Biometric unlock in the app | App | Done in code: fingerprint/face unlock for the lock screen (local_auth), off by default, never replaces the MPIN for payments, 8 tests with a fake sensor, APK has the permission. Left: try it on a real Android and iOS device. |
 | Mobile and desktop builds | App | Done: web, Android release APK, Linux desktop release; release-signing config from android/key.properties. Left: create and safeguard your upload key, run on real devices, iOS/macOS/Windows builds (need those toolchains), store listings. |
-| Review app and SDK Dependabot PRs | Operations | 7 PRs were open. The flutter_secure_storage 11 change was applied directly (tests, web, Android and Linux builds pass). Still open: actions bumps and flutter_lints; merging them needs the owner's go-ahead. |
 | Alert routing, log aggregation and SLOs | Operations | Done: latency histogram, SLO rules with an error-budget burn alert, a slow-requests warning, an inhibit rule, PagerDuty and email routing examples (validated with promtool/amtool). Left: connect Alertmanager to a real on-call person, central log collection, agree the targets. |
 
 ## Needs people outside the code (3)
@@ -47,7 +47,7 @@ These are not coding tasks. They need a partner bank, lawyers or auditors.
 | Regulatory and licensing route | Compliance | KYC/AML process, transaction monitoring, suspicious-activity reporting, licence or partner model, data-localisation rules. Needs legal advice. |
 | Card issuing | Compliance | Needs a card-issuing sponsor bank and PCI certification. |
 
-## Remaining engineering and operations work (12)
+## Remaining engineering and operations work (16)
 
 | Item | Area | Detail |
 |---|---|---|
@@ -63,6 +63,10 @@ These are not coding tasks. They need a partner bank, lawyers or auditors.
 | Per-customer limits and more languages | Platform | Limits are per account today. Generate more languages from openapi.yaml. |
 | Quality check of the videos | Docs | Listen to every voiceover start to finish; consider a second language. |
 | Quantum blockchain experiment | Product | Ground rules exist in docs/EXPERIMENTS.md; no code yet. |
+| Platform: argon2 0.6 upgrade | Security | Dependabot PR is open and its CI fails. Password hashing is security-critical: check the PHC string format stays compatible so existing password and MPIN hashes still verify, then add a test with a hash made by 0.5. |
+| Upgrade PostgreSQL 17 to 19 (database and backup image together) | Operations | Dependabot proposes only the backup image, which would break restores from a 17 server. Plan one change: database, backup image, restore drill, staging first. |
+| Real-device test pass | App | Run the Android APK, fingerprint/face unlock and the Linux build on real hardware; record what breaks. Needs a phone and a desktop session. |
+| Add a Linux desktop build to CI | Operations | Needs the GTK and libsecret development packages on the runner. Keeps the Linux build from silently breaking again. |
 
 ## Proposed timeline
 
@@ -76,15 +80,17 @@ These dates are a **proposal for planning**, not a promise. They assume one smal
 | Biometric unlock in the app | In Progress | App | 2026-12-02 | 2027-01-15 |
 | Mobile and desktop builds | In Progress | App | 2026-12-02 | 2027-01-15 |
 | Real email and SMS gateway | In Progress | Product | 2026-12-02 | 2027-02-26 |
-| Review app and SDK Dependabot PRs | In Progress | Operations | 2026-12-02 | 2026-12-10 |
 | Secrets in a key manager, with rotation | In Progress | Security | 2026-12-02 | 2027-03-05 |
 | Quality check of the videos | Todo | Docs | 2026-12-03 | 2026-12-08 |
+| Real-device test pass | Todo | App | 2026-12-07 | 2026-12-18 |
 
 ### Next (Q1 2027)
 
 | Item | Status | Area | Start | Target |
 |---|---|---|---|---|
+| Add a Linux desktop build to CI | Todo | Operations | 2027-01-11 | 2027-01-22 |
 | Real hosting and a staging environment | Todo | Operations | 2027-01-11 | 2027-02-12 |
+| Platform: argon2 0.6 upgrade | Todo | Security | 2027-02-01 | 2027-02-12 |
 | Disaster recovery for real money | Todo | Operations | 2027-03-01 | 2027-03-26 |
 | Capacity testing on production-like hardware | Todo | Operations | 2027-03-15 | 2027-03-31 |
 
@@ -95,6 +101,7 @@ These dates are a **proposal for planning**, not a promise. They assume one smal
 | Independent security audit and penetration test | Todo | Security | 2027-04-05 | 2027-05-14 |
 | Operator accounts with roles | Todo | Platform | 2027-04-05 | 2027-05-07 |
 | Quantum blockchain experiment | Todo | Product | 2027-04-05 | 2027-06-30 |
+| Upgrade PostgreSQL 17 to 19 (database and backup image together) | Todo | Operations | 2027-04-05 | 2027-04-30 |
 | App features: payees, push notifications, certificate pinning | Todo | App | 2027-04-12 | 2027-05-28 |
 | Double-entry accounting and general ledger | Todo | Platform | 2027-04-12 | 2027-06-04 |
 | Customer support tooling and PDF statements | Todo | Product | 2027-05-03 | 2027-06-11 |
