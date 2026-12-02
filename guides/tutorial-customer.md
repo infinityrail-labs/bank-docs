@@ -58,4 +58,4 @@ Open **Settings, then Security**.
 - **Something looks wrong?** The messages are written in plain words and say what happened. Nothing is changed when you see an error, and if you are unsure, **check your statement** before trying again.
 
 ## What the app does not do yet
-No password reset by email, no SMS codes, no fingerprint unlock, and you must paste a full account id to pay someone else (no names or phone numbers yet).
+Forgot your password? Tap **Forgot password?** on the sign-in screen, type your email, then the 6-digit code we send (it lasts 10 minutes) and a new password. You are signed out everywhere afterwards. There are no SMS codes and no fingerprint unlock yet, and you must paste a full account id to pay someone else (no names or phone numbers yet).

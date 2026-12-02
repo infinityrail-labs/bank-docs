@@ -35,7 +35,7 @@ LAYERS = {
     "b1-startup": ("bank-platform", "rust", ["src/main.rs"]),
     "b2-http": ("bank-platform", "rust", ["src/routes/", "src/api_v1.rs", "src/ui.rs"]),
     "b3-rules": ("bank-platform", "rust", ["src/bank.rs", "src/controls.rs", "src/currency.rs", "src/models.rs", "src/errors.rs"]),
-    "b4-security": ("bank-platform", "rust", ["src/auth.rs", "src/security.rs", "src/ratelimit.rs", "src/audit.rs"]),
+    "b4-security": ("bank-platform", "rust", ["src/auth.rs", "src/security.rs", "src/reset.rs", "src/notify.rs", "src/ratelimit.rs", "src/audit.rs"]),
     "b5-money-in": ("bank-platform", "rust", ["src/payments.rs", "src/upi.rs", "src/cards", "src/receivables.rs", "src/review.rs"]),
     "b6-platform": ("bank-platform", "rust", ["src/tenant/", "src/webhooks.rs"]),
     "b7-rails": ("bank-platform", "rust", ["src/rails/"]),

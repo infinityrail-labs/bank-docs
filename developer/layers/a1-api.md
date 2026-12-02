@@ -1,6 +1,6 @@
 # App layer A: Talking to the bank (`lib/api/`)
 
-*Customer app, layer A of G. Generated numbers were measured on 2026-12-01.*
+*Customer app, layer A of G. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 This layer is the **only place** in the app that talks to the server: every request, every answer, and the plain sentence shown when something fails.
@@ -34,10 +34,10 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 2 |
-| Lines in total | 463 |
-| Lines of real code | 364 |
-| Lines of comments (explanations) | 26 |
-| Functions | 36 |
+| Lines in total | 473 |
+| Lines of real code | 370 |
+| Lines of comments (explanations) | 28 |
+| Functions | 38 |
 | Decisions: `if` | 10 |
 | Decisions: `switch` blocks | 2 |
 | Decisions: one-line `a ? b : c` | 8 |
@@ -50,7 +50,7 @@ flowchart TB
 ## The files
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
-| `lib/api/bank_api.dart` | 394 | 32 | 6 | 0 | 0 | Talks to the bank backend over HTTPS. Every screen goes through this one class, so there is one |
+| `lib/api/bank_api.dart` | 404 | 34 | 6 | 0 | 0 | Talks to the bank backend over HTTPS. Every screen goes through this one class, so there is one |
 | `lib/api/money.dart` | 69 | 4 | 4 | 2 | 0 | Money is always an integer in the smallest unit of a currency (paise for INR): 25000 = 250.00. |
 
 ## `money.dart`: money without decimals
@@ -78,7 +78,7 @@ Money in the app is **always an integer in the smallest unit** (paise for INR): 
 ### What the app can ask for
 | Group | Methods |
 |---|---|
-| Sign in | `register`, `loginStep` (a session **or** a "code needed" ticket), `loginTwoFactor`, `logout`, `logoutEverywhere`, `myEmail` |
+| Sign in | `register`, `loginStep` (a session **or** a "code needed" ticket), `loginTwoFactor`, `requestPasswordReset`, `confirmPasswordReset`, `logout`, `logoutEverywhere`, `myEmail` |
 | Security | `securityStatus`, `twoFactorSetup`, `twoFactorEnable`, `twoFactorDisable`, `setMpin`, `verifyMpin` |
 | Accounts | `accounts`, `openAccount`, `statement(accountId, {limit, before})` |
 | Money | `transfer(from, to, amountMinor, idempotencyKey, {mpin})`, `createUpiSession`, `upiSession` |
@@ -112,6 +112,8 @@ Money in the app is **always an integer in the smallest unit** (paise for INR): 
 - `Future<String> login(String email, String password)`: Returns the session token.
 - `Future<LoginStep> loginStep(String email, String password)`: The password step.
 - `Future<String> loginTwoFactor(String mfaToken, String code)`: The code step: a 6-digit authenticator code or a recovery code.
+- `Future<void> requestPasswordReset(String email)`: Forgot password, step 1: ask for a code by email.
+- `Future<void> confirmPasswordReset(String email, String code, String newPassword)`: Forgot password, step 2: the emailed code plus the new password.
 - `Future<void> logout()`
 - `Future<void> logoutEverywhere()`
 - `Future<SecurityStatus> securityStatus()`

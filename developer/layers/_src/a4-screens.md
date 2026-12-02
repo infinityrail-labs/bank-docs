@@ -45,6 +45,7 @@ flowchart TB
 | **Add money** | `add_money_page.dart` | a 3-step indicator (Amount, Pay, Done), the **QR code**, an "open UPI app" button, a copyable link; **checks every 3 seconds** until the bank confirms | `createUpiSession`, `upiSession` | `accounts` |
 | **Settings** | `settings_page.dart` | who you are, light/dark, the **Security card**, the server address, sign out | theme controller, `signOut` | `email`, `security` |
 | **Search palette** | `command_palette.dart` | type to filter: send, add money, open account, go to Home/Settings, toggle dark, refresh, sign out; **Enter** runs the first match | the chosen action | - |
+| **Forgot password** | `security/forgot_password.dart` | step 1: email; step 2: the emailed code and a new password (at least 12 characters, checked before anything is sent); then "Back to sign in". Reached from "Forgot password?" on the sign-in screen | `api.requestPasswordReset`, `api.confirmPasswordReset` | - |
 | **Lock screen** | `security/lock_screen.dart` | asks for the MPIN | `unlock` | `email` |
 | **Two-factor and MPIN** | `security/` | enable (QR + secret + code, then the **recovery codes shown once**), disable (password + code), set or change the MPIN (typed twice), sign out everywhere | `api.twoFactor*`, `setMpin`, `signOutEverywhere` | `security` |
 

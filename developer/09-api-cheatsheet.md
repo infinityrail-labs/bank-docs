@@ -1,6 +1,6 @@
 # API cheat sheet: every endpoint
 
-*Generated on 2026-12-01 by `tools/api_list.py`. 100 endpoints.*
+*Generated on 2026-12-02 by `tools/api_list.py`. 102 endpoints.*
 
 An **endpoint** is one web address the backend answers, such as `POST /transfers`. **Who may call** tells you what proof is needed:
 
@@ -101,6 +101,8 @@ An **endpoint** is one web address the backend answers, such as `POST /transfers
 |---|---|---|---|---|
 | POST | `/auth/register` | public | `src/routes/auth.rs` `register` | Create a customer login (email and a password of 12 to 128 characters). |
 | POST | `/auth/login` | public | `src/routes/auth.rs` `login` | Check email and password. Returns a session token, or (if two-factor is on) a 5-minute ticket asking for the code. |
+| POST | `/auth/password-reset/request` | public | `src/routes/auth.rs` `password_reset_request` | Always answers 202, whether or not the email has an account, so this cannot be used to find out who is a customer. |
+| POST | `/auth/password-reset/confirm` | public | `src/routes/auth.rs` `password_reset_confirm` |  |
 | POST | `/auth/logout` | signed-in customer | `src/routes/auth.rs` `logout` | End this session. |
 | POST | `/auth/logout-all` | signed-in customer | `src/routes/auth.rs` `logout_all` | End every session of this customer, on every device. |
 | POST | `/auth/login/2fa` | public | `src/routes/auth.rs` `login_two_factor` | Finish signing in with the 6-digit code (or a recovery code) and the ticket from the step before. |
@@ -164,6 +166,6 @@ An **endpoint** is one web address the backend answers, such as `POST /transfers
 | operator token | 35 |
 | client API key | 29 |
 | signed-in customer | 18 |
-| public | 14 |
+| public | 16 |
 | signed by the bank or provider | 4 |
 

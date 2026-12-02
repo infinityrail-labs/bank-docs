@@ -1,6 +1,6 @@
 # Layer 9: The database (`migrations/`, PostgreSQL)
 
-*The foundation under the backend. Generated numbers were measured on 2026-12-01.*
+*The foundation under the backend. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 PostgreSQL **keeps every record**, and many of the bank's safety rules are enforced **by the database itself**, so even a bug in the code cannot break them.
@@ -23,7 +23,8 @@ The filing cabinets have rules built into the drawers: one will not take a negat
 | `0005_platform.sql` | 5 | 6 | 13 | 7 | 5 | 0 | 105 |
 | `0006_controls_fees_routing.sql` | 3 | 2 | 22 | 3 | 1 | 0 | 69 |
 | `0007_two_factor_mpin.sql` | 2 | 1 | 0 | 2 | 0 | 0 | 26 |
-| **Total** | **26** | **16** | **59** | **22** | **15** | **3** | **442** |
+| `0008_password_reset.sql` | 1 | 0 | 0 | 1 | 0 | 0 | 10 |
+| **Total** | **27** | **16** | **59** | **23** | **15** | **3** | **452** |
 
 The same numbers in words: **26 tables**, each created by a numbered **migration**. Every table and column is explained in [the database guide](../06-database-guide.md), and the connections between tables are drawn there too.
 

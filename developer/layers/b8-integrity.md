@@ -1,6 +1,6 @@
 # Layer 8: Integrity and upkeep (`chain.rs`, `worker.rs`, `metrics.rs`)
 
-*Backend, layer 8 of 8. Generated numbers were measured on 2026-12-01.*
+*Backend, layer 8 of 8. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 This layer keeps the bank **honest** (a tamper-evident ledger that shows if history was edited), **running** (background jobs), and **observable** (numbers that monitoring tools can watch).

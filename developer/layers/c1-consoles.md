@@ -1,6 +1,6 @@
 # Web consoles: operator console and client portal (`bank-platform/ui/`)
 
-*Plain JavaScript, served by the backend. Generated numbers were measured on 2026-12-01.*
+*Plain JavaScript, served by the backend. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 Two web pages, **built into the backend program**, that let **bank staff** run the bank (the operator console) and let a **client company** see and run its own customers, accounts and payouts (the client portal).

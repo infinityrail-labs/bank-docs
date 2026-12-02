@@ -53,5 +53,5 @@ It follows your phone or computer, or you choose in Settings (or with the sun/mo
 <p><img src="../images/desktop-light/02-home.png" width="480"> <img src="../images/desktop-dark/02-home.png" width="480"></p>
 
 ## Not built yet (honest list)
-No password reset by email, no SMS codes, no biometric unlock, no push notifications, no certificate pinning. Sending to
+Password reset works by an emailed code (**Forgot password?** on the sign-in screen). No SMS codes, no biometric unlock, no push notifications, no certificate pinning. Sending to
 someone else needs their full account id (a real product would add names or phone/UPI aliases).

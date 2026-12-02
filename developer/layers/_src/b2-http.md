@@ -83,7 +83,7 @@ In the order a request meets them (the first listed is outermost):
 | Path | Bucket | Allowed |
 |---|---|---:|
 | `/health`, `/ready` | none | unlimited |
-| `/auth/login`, `/auth/register` | auth | 10 |
+| `/auth/login`, `/auth/register`, `/auth/password-reset/request`, `/auth/password-reset/confirm` | auth | 10 |
 | `/card/webhook`, `/upi/confirmations`, `/rails/*` | webhook | 600 |
 | `/v1/*` | tenant_ip (plus each key has its own allowance) | 6,000 |
 | everything else | api | 120 |

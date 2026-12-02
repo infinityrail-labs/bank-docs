@@ -1,6 +1,6 @@
 # Operations: running it for real (`Dockerfile`, `docker-compose.yml`, `Caddyfile`, `ops/`, `scripts/`, `.github/`)
 
-*Not a code layer: the **machinery around** the code. Files measured on 2026-12-01.*
+*Not a code layer: the **machinery around** the code. Files measured on 2026-12-02.*
 
 ## In one sentence
 How the program is **built, started, protected, watched, backed up and tested** automatically.
@@ -70,7 +70,13 @@ flowchart TB
 
 | File | Lines |
 |---|---:|
+| `.github/ISSUE_TEMPLATE/bug_report.md` | 12 |
+| `.github/ISSUE_TEMPLATE/feature_request.md` | 8 |
+| `.github/copilot-instructions.md` | 2 |
+| `.github/dependabot.yml` | 15 |
+| `.github/pull_request_template.md` | 10 |
 | `.github/workflows/ci.yml` | 34 |
+| `.github/workflows/release.yml` | 38 |
 
 ## The image (`Dockerfile`)
 One build, **two images**:
@@ -114,6 +120,14 @@ Every push runs, on GitHub's servers:
 5. `docker build`: the image must build.
 
 The app (`bank-app`) CI runs `flutter analyze`, `flutter test` and a web build, with Flutter **pinned** to 3.47.9 (a newer one can add new warnings by itself). The SDK repo runs the offline tests of each language.
+
+## Releases, supply chain and deployment (added later)
+- **`release.yml`** (platform): push a tag like `v0.2.0` and GitHub builds the container image, publishes it to the GitHub container registry, makes a **software bill of materials** (what is inside the image) and a GitHub release. The app repo has its own `release.yml` that builds the Android APK. Until a real signing key is added the APK is **debug-signed: testing only**.
+- **Dependabot** (all four repos) opens weekly pull requests for out-of-date dependencies. **Secret scanning** with push protection and vulnerability alerts are on.
+- **Branch rules:** `main` cannot be force-pushed or deleted. Required checks are set on the code repos; a solo maintainer can still push as admin.
+- **`deploy/kubernetes/app.yaml`:** three copies, rolling updates that never drop below two (`maxUnavailable: 0` and a disruption budget), autoscaling at 70% CPU, health probes, a read-only root file system, no privilege escalation, and a network policy. The database is **not** in it: use a managed PostgreSQL. Steps are in `docs/DEPLOY.md`.
+- **`loadtest/k6.js`:** a k6 script that hammers transfers between two hot accounts. A laptop run measured about 50 transfers per second with a 95th-percentile answer of 37 ms and no errors. That is a smoke test, **not** a capacity plan.
+- **`AGENTS.md`** in every repo: one set of instructions for any coding agent or person (Claude, GPT, Gemini, Copilot); `CLAUDE.md` and `GEMINI.md` only point to it.
 
 ## The runbook
 `docs/RUNBOOK.md` in `bank-platform` is the on-call guide: each alert, what it means and the first action; how to resolve every kind of review item; how to onboard, suspend and rotate a client; the restore drill; secret rotation. The [operator tutorial](../../guides/tutorial-operator.md) is the friendly version.

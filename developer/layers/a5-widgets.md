@@ -1,6 +1,6 @@
 # App layer E: Reusable pieces (`lib/ui/aurora/`, `widgets.dart`, `common.dart`, `txn_row.dart`, `insights.dart`)
 
-*Customer app, layer E of G. Generated numbers were measured on 2026-12-01.*
+*Customer app, layer E of G. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 The building blocks screens are made from: **glass cards, bank cards, charts, navigation, status chips, placeholders**, plus a few small **calculations** (greeting, balance line, weekly flow, "5 min ago").

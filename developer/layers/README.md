@@ -11,7 +11,7 @@ Every layer of the system has **its own explanation page**, written the same way
 7. **Tests as promises**: the real test names, read like a list of guarantees.
 8. **How to change it** and **common mistakes**.
 
-> Pages are made by `tools/layer_docs.py`: hand-written explanations from `_src/` plus reference tables measured from the code on 2026-12-01. After code changes run `python3 tools/layer_docs.py ~/bank-repos` and the numbers update. The numbers come from pattern matching on the text, not a compiler: close, not exact.
+> Pages are made by `tools/layer_docs.py`: hand-written explanations from `_src/` plus reference tables measured from the code on 2026-12-02. After code changes run `python3 tools/layer_docs.py ~/bank-repos` and the numbers update. The numbers come from pattern matching on the text, not a compiler: close, not exact.
 
 ## How the layers fit together
 ![How the layers fit together](../../diagrams/layer-README-01.png)
@@ -55,10 +55,10 @@ flowchart TB
 
 | Layer | Files | Code lines | Functions | `if` | Loops | Tests |
 |---|---:|---:|---:|---:|---:|---:|
-| [Layer 1: Start-up](b1-startup.md) | 1 | 227 | 9 | 7 | 0 | 0 |
-| [Layer 2: The HTTP reception desk](b2-http.md) | 12 | 1,569 | 122 | 20 | 0 | 2 |
+| [Layer 1: Start-up](b1-startup.md) | 1 | 234 | 9 | 8 | 0 | 0 |
+| [Layer 2: The HTTP reception desk](b2-http.md) | 12 | 1,599 | 124 | 21 | 0 | 2 |
 | [Layer 3: Banking rules, the cashier](b3-rules.md) | 5 | 1,263 | 45 | 37 | 6 | 25 |
-| [Layer 4: Security and records](b4-security.md) | 4 | 975 | 44 | 30 | 5 | 24 |
+| [Layer 4: Security and records](b4-security.md) | 6 | 1,189 | 51 | 36 | 5 | 29 |
 | [Layer 5: Money in, from UPI and cards](b5-money-in.md) | 11 | 2,535 | 50 | 57 | 11 | 66 |
 | [Layer 6: The platform for companies](b6-platform.md) | 9 | 3,327 | 93 | 64 | 19 | 59 |
 | [Layer 7: Rails, the roads to other banks](b7-rails.md) | 3 | 470 | 30 | 8 | 0 | 12 |
@@ -68,13 +68,13 @@ flowchart TB
 
 | Layer | Files | Code lines | Functions | `if` | Loops | Tests |
 |---|---:|---:|---:|---:|---:|---:|
-| [App layer A: Talking to the bank](a1-api.md) | 2 | 364 | 36 | 10 | 2 | 0 |
+| [App layer A: Talking to the bank](a1-api.md) | 2 | 370 | 38 | 10 | 2 | 0 |
 | [App layer B: What the app remembers](a2-state.md) | 2 | 234 | 39 | 11 | 3 | 0 |
 | [App layer C: Look and feel](a3-theme.md) | 3 | 530 | 19 | 1 | 2 | 0 |
-| [App layer D: Screens](a4-screens.md) | 20 | 2,487 | 77 | 95 | 15 | 0 |
+| [App layer D: Screens](a4-screens.md) | 21 | 2,675 | 83 | 106 | 15 | 0 |
 | [App layer E: Reusable pieces](a5-widgets.md) | 10 | 1,207 | 50 | 20 | 10 | 0 |
 | [App layer F: Start-up](a6-startup.md) | 1 | 79 | 7 | 3 | 0 | 0 |
-| [App layer G: Tests](a7-tests.md) | 7 | 1,384 | 55 | 28 | 10 | 70 |
+| [App layer G: Tests](a7-tests.md) | 7 | 1,451 | 58 | 31 | 10 | 72 |
 
 ### Web consoles
 

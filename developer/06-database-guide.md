@@ -1,6 +1,6 @@
 # Database guide: the filing cabinets
 
-*Generated on 2026-12-01 by `tools/db_doc.py` from `bank-platform/migrations/`. Run it again after a new migration.*
+*Generated on 2026-12-02 by `tools/db_doc.py` from `bank-platform/migrations/`. Run it again after a new migration.*
 
 The bank keeps everything in **PostgreSQL**. Think of each **table** as a filing cabinet drawer, each **row** as one card in it,
 and each **column** as one line written on every card. A **migration** is a numbered, one-way change to the drawers, applied in order.
@@ -8,7 +8,7 @@ and each **column** as one line written on every card. A **migration** is a numb
 Why this matters: many safety rules live **in the database itself**. For example it refuses a negative balance and refuses to edit
 the ledger, so even a bug in the code cannot break those rules.
 
-## All 26 tables at a glance
+## All 27 tables at a glance
 
 | Table | What it is for | Made in | Columns |
 |---|---|---|---:|
@@ -38,6 +38,7 @@ the ledger, so even a bug in the code cannot break those rules.
 | `rail_routes` | Routing across several banks | `0006_controls_fees_routing.sql` | 8 |
 | `recovery_codes` | One-time recovery codes for a lost phone: stored hashed, each works once. | `0007_two_factor_mpin.sql` | 3 |
 | `mfa_challenges` | A password was right but a code is still needed: a 5-minute challenge with a try limit. | `0007_two_factor_mpin.sql` | 4 |
+| `password_resets` | Forgot-password: one emailed 6-digit code per person, valid for 10 minutes, five tries. Only a hash of the code is stored. Asking again replaces the old code. | `0008_password_reset.sql` | 5 |
 
 ## How the tables connect
 
@@ -70,6 +71,7 @@ erDiagram
     accounts ||--o{ fee_ledger : "account_id"
     users ||--o{ recovery_codes : "user_id"
     users ||--o{ mfa_challenges : "user_id"
+    users ||--o{ password_resets : "user_id"
     tenants ||--o{ users : "tenant_id"
 ```
 
@@ -771,4 +773,16 @@ erDiagram
 | `users` | `mpin_locked_until` | a whole number (large) | must be filled; starts as `0` |
 
 **Also in this file:** `recovery_codes`: `PRIMARY KEY (user_id, code_hash)`; index `mfa_challenges_user` on `mfa_challenges`
+
+## `0008_password_reset.sql`
+
+### `password_resets`: Forgot-password: one emailed 6-digit code per person, valid for 10 minutes, five tries. Only a hash of the code is stored. Asking again replaces the old code.
+
+| Column | Holds | Rules | Note |
+|---|---|---|---|
+| `user_id` | an id (a long unique code) | unique id of the row; points to a row in `users` |  |
+| `code_hash` | text | must be filled |  |
+| `requested_at` | a whole number (large) | must be filled |  |
+| `expires_at` | a whole number (large) | must be filled |  |
+| `failures` | a whole number | must be filled; starts as `0` |  |
 

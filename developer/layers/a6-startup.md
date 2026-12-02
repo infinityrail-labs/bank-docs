@@ -1,6 +1,6 @@
 # App layer F: Start-up (`lib/main.dart`)
 
-*Customer app, layer F of G. Generated numbers were measured on 2026-12-01.*
+*Customer app, layer F of G. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 `main.dart` builds the app's shared objects, hands them to every screen, and decides **what to show first**: a loading spinner, the sign-in screen, the MPIN lock, or Home.

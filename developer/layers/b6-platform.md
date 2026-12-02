@@ -1,6 +1,6 @@
 # Layer 6: The platform for companies (`tenant/`, `webhooks.rs`)
 
-*Backend, layer 6 of 8. Generated numbers were measured on 2026-12-01.*
+*Backend, layer 6 of 8. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 This layer lets **other companies** ("tenants" or "clients") use the bank through an API: their own keys, customers and accounts, **payouts** (money out), **collections** (money in), fees, limits, and **webhooks** that tell them what happened.

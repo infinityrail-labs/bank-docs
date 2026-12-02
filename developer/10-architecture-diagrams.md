@@ -347,6 +347,39 @@ flowchart TB
 
 ---
 
+## 13. Forgot password
+![13. Forgot password](../diagrams/10-architecture-diagrams-13.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant App as Customer app
+  participant R as routes/auth.rs
+  participant Rs as reset.rs
+  participant DB as PostgreSQL
+  participant N as notify.rs
+  participant G as Message gateway (NOTIFY_URL)
+  App->>R: POST /auth/password-reset/request (email)
+  R->>Rs: request_password_reset
+  Rs->>DB: find the person, save a hash of a fresh 6-digit code (replaces the old one)
+  Rs-->>R: the code, or nothing (unknown email, or asked within 60 s)
+  R->>N: send the code
+  N->>G: POST channel, to, subject, text
+  R-->>App: 202 (the same answer either way)
+  App->>R: POST /auth/password-reset/confirm (email, code, new password)
+  R->>Rs: confirm_password_reset
+  Rs->>DB: check code (10 minutes, 5 tries), then ONE transaction
+  Rs->>DB: new password hash, delete the code, end all sessions
+  R-->>App: 204. Sign in again. Two-factor and MPIN are unchanged.
+```
+
+</details>
+**In words:** the same answer whether or not the email exists, a code that dies after 10 minutes or 5 wrong tries, and a successful reset signs the person out everywhere.
+
+---
+
 ## Not drawn here (on purpose)
 - Every endpoint: the [API cheat sheet](09-api-cheatsheet.md).
 - Every table and how they connect: the [database guide](06-database-guide.md).

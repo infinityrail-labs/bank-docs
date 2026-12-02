@@ -31,6 +31,8 @@
   \node[tbl] (tenant_fees) at (28.2,-7.75) {\texttt{tenant\_fees}};
   \node[tbl] (fee_ledger) at (28.2,-9.3) {\texttt{fee\_ledger}};
   \node[tbl] (rail_routes) at (28.2,-10.85) {\texttt{rail\_routes}};
+  \node[font=\bfseries\small, text=violet] at (41.2,1.2) {Other};
+  \node[tbl] (password_resets) at (41.2,0.0) {\texttt{password\_resets}};
   \draw[->, thick, draw=line!70] (users.west) -- ++(-0.55,0) |- (auth_sessions.west);
   \draw[->, thick, draw=line!70] (users.west) -- ++(-0.85,0) |- (accounts.west);
   \draw[->, thick, draw=line!70] (accounts.west) -- ++(-1.15,0) |- (blocks.west);
@@ -53,4 +55,5 @@
   \draw[->, thick, draw=line!70] (accounts.east) to[out=0, in=180] (fee_ledger.west);
   \draw[->, thick, draw=line!70] (users.west) -- ++(-1.75,0) |- (recovery_codes.west);
   \draw[->, thick, draw=line!70] (users.west) -- ++(-2.05,0) |- (mfa_challenges.west);
+  \draw[->, thick, draw=line!70] (users.east) to[out=0, in=180] (password_resets.west);
 \end{tikzpicture}}\end{center}

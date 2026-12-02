@@ -11,7 +11,7 @@ Nothing here assumes you know the jargon. Every new word is explained the first 
 | **A developer integrating from outside** (a company's engineer) | [Company tutorial](../guides/tutorial-company.md), [API cheat sheet](09-api-cheatsheet.md), `bank-sdks` |
 | **Checking safety** (a reviewer or auditor) | 1 (the six rules), [6. Database](06-database-guide.md), `bank-platform/docs/CUSTOMER_SECURITY.md`, the "not built" lists |
 
-**New to all this? Start with [Ramu, Somu and Hari](../guides/ramu-somu-hari.md):** ten short stories about a customer, a shopkeeper and a bank clerk.
+**New to all this? Start with [Ramu, Somu and Hari](../guides/ramu-somu-hari.md):** eleven short stories about a customer, a shopkeeper and a bank clerk.
 
 ## Every layer has its own page
 **[developer/layers/README.md](layers/README.md)** explains **each layer separately** (8 backend layers, the database, operations, 7 app layers, the web consoles and the SDKs), each with an everyday picture, a diagram, measured numbers, the files, types and functions, every failure it can raise, the tables it touches, its tests as promises, how to change it and the common mistakes.
@@ -28,7 +28,7 @@ Nothing here assumes you know the jargon. Every new word is explained the first 
 | [7. Glossary](07-glossary.md) | Banking words and programming words, A to Z. |
 | [8. How to change things](08-how-to-change-things.md) | Step-by-step recipes: add an endpoint, a screen, a console tab, a bank connection, a table. |
 | [9. API cheat sheet](09-api-cheatsheet.md) | All 100 endpoints: who may call, where the code is, what it does. Made from the route files. |
-| [10. Architecture in pictures](10-architecture-diagrams.md) (also as [LaTeX / PDF](../latex/architecture.pdf)) | 12 Mermaid diagrams: system, deployment, request pipeline, a transfer, two-factor sign-in, a payout, its states, the webhook outbox, test vs live, the hash chain, background jobs, the app. The table diagram is in the database guide. |
+| [10. Architecture in pictures](10-architecture-diagrams.md) (also as [LaTeX / PDF](../latex/architecture.pdf)) | 13 Mermaid diagrams: system, deployment, request pipeline, a transfer, two-factor sign-in, a payout, its states, the webhook outbox, test vs live, the hash chain, background jobs, the app, forgot password. The table diagram is in the database guide. |
 
 ## Refresh the generated pages
 Three pages are made by scripts in [`../tools/`](../tools/), so the numbers never go stale. After changing code:

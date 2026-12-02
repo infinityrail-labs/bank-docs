@@ -73,7 +73,7 @@ flowchart TB
 - Run: `flutter test` and `flutter analyze` (the CI pins Flutter 3.47.9, because a newer one can add new warnings by itself).
 
 ## Not built (honest list)
-No password reset, no SMS codes, no biometric unlock, no push notifications, no certificate pinning. Android, iOS, macOS, Windows and Linux builds were **not built** here, only web. Payees by name or phone number do not exist yet: you send to a full account id.
+Forgot-password works through an emailed code (it needs the server's `NOTIFY_URL` to send real email). No SMS codes, no biometric unlock, no push notifications, no certificate pinning. Android, iOS, macOS, Windows and Linux builds were **not built** here, only web. Payees by name or phone number do not exist yet: you send to a full account id.
 
 ## Code style the project follows
 - Every screen file starts with one plain sentence saying what it is for.

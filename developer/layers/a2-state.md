@@ -1,6 +1,6 @@
 # App layer B: What the app remembers (`lib/state/`, `lib/storage/`)
 
-*Customer app, layer B of G. Generated numbers were measured on 2026-12-01.*
+*Customer app, layer B of G. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 `AppState` is the app's **shared memory**: who is signed in, their accounts and recent activity, their security settings, and whether the app is locked. When it changes, every screen that is watching it **redraws**.

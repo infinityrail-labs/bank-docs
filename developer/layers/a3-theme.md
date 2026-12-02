@@ -1,6 +1,6 @@
 # App layer C: Look and feel (`lib/theme/`)
 
-*Customer app, layer C of G. Generated numbers were measured on 2026-12-01.*
+*Customer app, layer C of G. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 The theme layer is the app's **style book**: named colours, sizes and shapes defined **once**, so every screen looks like it belongs to the same app, in light **and** dark.

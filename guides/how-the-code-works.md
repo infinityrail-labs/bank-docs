@@ -59,4 +59,4 @@ You do not need to know how to program to follow this. Think of the whole system
 Every file starts with a line or two in plain words saying what it is for. Big steps (like `transfer`) have a numbered list in plain words above them and matching numbers inside. If you find a place that is still hard to follow, that is a bug in the comments: tell us and we will rewrite it.
 
 ## What is NOT built (honest list)
-No real bank is connected, so live mode moves no real money. Real UPI, cards and bank transfers need a licensed partner bank. Password reset by email, SMS codes and biometric unlock are not built. See `bank-platform/README.md` for the full list.
+No real bank is connected, so live mode moves no real money. Real UPI, cards and bank transfers need a licensed partner bank. Password reset by emailed code is built (it needs an email gateway to send real mail); SMS codes and biometric unlock are not. See `bank-platform/README.md` for the full list.

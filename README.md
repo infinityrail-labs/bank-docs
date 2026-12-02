@@ -19,7 +19,7 @@ Banking software you can hand to other companies, plus a customer app on every p
 | [Developers: the API, call by call](videos/dev-api-walkthrough.mp4) | Register, sign in, open accounts, deposit, transfer, a safe retry, statement, ledger check. Every answer on screen is real server output. |
 | [Developers: the architecture](videos/dev-architecture.mp4) | The big picture, the request road, a transfer, the hash chain. |
 
-All videos have a spoken voiceover made **offline** with [Piper](https://github.com/OHF-Voice/piper1-gpl) (voice: LJ Speech, public domain). Setup is in `capture/narrate.py`.
+See [what each video shows and how they are made](guides/videos.md). All videos have a spoken voiceover made **offline** with [Piper](https://github.com/OHF-Voice/piper1-gpl) (voice: LJ Speech, public domain). Setup is in `capture/narrate.py`.
 
 ![Customer app tour](videos/customer-app-tour.gif)
 
@@ -29,10 +29,10 @@ All videos have a spoken voiceover made **offline** with [Piper](https://github.
 | [Developer handbook](pdf/infinity-rail-developer-handbook.pdf) | ~200 pages: big picture, **every layer**, the database, glossary, recipes, all 100 endpoints, the code numbers |
 | [Tutorials](pdf/infinity-rail-tutorials.pdf) | ~30 pages: customers, companies, bank staff |
 | [Architecture picture book (LaTeX)](latex/architecture.pdf) | 15 pages of diagrams drawn in TikZ |
-| [Ramu, Somu and Hari (LaTeX)](latex/layman-stories.pdf) | 12 pages: the bank as ten stories with pictures |
+| [Ramu, Somu and Hari (LaTeX)](latex/layman-stories.pdf) | 13 pages: the bank as eleven stories with pictures |
 
 ## The bank for a layman: Ramu, Somu and Hari
-Ten short stories with three people: **Ramu** (a customer), **Somu** (a shopkeeper whose computer uses the bank's API) and **Hari** (the bank's clerk). Each has a picture, the steps in plain words, what it teaches and where to read the code. [Read the stories](guides/ramu-somu-hari.md) or the [LaTeX / PDF picture book](latex/layman-stories.pdf).
+Eleven short stories with three people: **Ramu** (a customer), **Somu** (a shopkeeper whose computer uses the bank's API) and **Hari** (the bank's clerk). Each has a picture, the steps in plain words, what it teaches and where to read the code. [Read the stories](guides/ramu-somu-hari.md) or the [LaTeX / PDF picture book](latex/layman-stories.pdf).
 
 ## Learn how to use it (tutorials)
 | Tutorial | For | Time |
@@ -56,7 +56,7 @@ Start at **[developer/README.md](developer/README.md)**. It is written so that a
 | [Glossary](developer/07-glossary.md) | Banking and programming words, A to Z |
 | [How to change things](developer/08-how-to-change-things.md) | Recipes: add an endpoint, a screen, a bank connection, a table |
 | [API cheat sheet](developer/09-api-cheatsheet.md) | All 100 endpoints, who may call each |
-| [Architecture in pictures](developer/10-architecture-diagrams.md) | 12 diagrams as PNG images, with Mermaid source folded underneath |
+| [Architecture in pictures](developer/10-architecture-diagrams.md) | 13 diagrams as PNG images, with Mermaid source folded underneath |
 | [Architecture as LaTeX / PDF](latex/architecture.pdf) | The same pictures drawn in TikZ for papers and print (15 pages), source in `latex/` |
 
 ## Older overview pages

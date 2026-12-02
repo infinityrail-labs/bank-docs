@@ -1,6 +1,6 @@
 # App layer G: Tests (`test/`)
 
-*Customer app, layer G of G. Generated numbers were measured on 2026-12-01.*
+*Customer app, layer G of G. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 The tests are the **promises** the app keeps, written as code that runs in seconds **without a network**, against a **pretend bank server**.
@@ -32,17 +32,17 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 7 |
-| Lines in total | 1,511 |
-| Lines of real code | 1,384 |
-| Lines of comments (explanations) | 6 |
-| Functions | 55 |
-| Decisions: `if` | 28 |
+| Lines in total | 1,587 |
+| Lines of real code | 1,451 |
+| Lines of comments (explanations) | 8 |
+| Functions | 58 |
+| Decisions: `if` | 31 |
 | Decisions: `switch` blocks | 0 |
 | Decisions: one-line `a ? b : c` | 4 |
 | Loops (`for` + `while` + `loop`) | 10 |
-| Hidden loops (`.map`, `.filter`, ...) | 11 |
+| Hidden loops (`.map`, `.filter`, ...) | 13 |
 | Types you can create | 1 |
-| Automated tests | 70 |
+| Automated tests | 72 |
 | Deepest `{ }` nesting in any file | 6 |
 
 ## The files
@@ -50,9 +50,9 @@ flowchart TB
 |---|---:|---:|---:|---:|---:|---|
 | `test/aurora_test.dart` | 188 | 8 | 0 | 2 | 11 |  |
 | `test/bank_api_test.dart` | 121 | 3 | 0 | 0 | 9 |  |
-| `test/fake_bank.dart` | 223 | 3 | 26 | 1 | 0 | A pretend bank server, so the app can be tested without a network. |
+| `test/fake_bank.dart` | 237 | 3 | 29 | 1 | 0 | A pretend bank server, so the app can be tested without a network. |
 | `test/money_test.dart` | 82 | 2 | 0 | 1 | 5 |  |
-| `test/security_test.dart` | 268 | 11 | 0 | 0 | 13 |  |
+| `test/security_test.dart` | 330 | 14 | 0 | 0 | 15 |  |
 | `test/theme_test.dart` | 262 | 10 | 2 | 6 | 15 |  |
 | `test/widget_test.dart` | 367 | 18 | 0 | 0 | 17 | Pump the whole app (it picks sign-in or the signed-in screens itself). |
 
@@ -104,7 +104,7 @@ A `MockClient` (from the `http` package) that answers like the real bank: login 
 - refuses anything that is not a plain positive amount
 - idempotency keys look like version-4 identifiers and differ
 
-**`test/security_test.dart`** (13)
+**`test/security_test.dart`** (15)
 
 - a right password then a right code signs in; nothing is saved before the code
 - Back returns to the password step
@@ -119,6 +119,8 @@ A `MockClient` (from the `http` package) that answers like the real bank: login 
 - setting an MPIN needs the two entries to match, then it is sent with the password
 - sign out everywhere asks first, then ends the session
 - BankApi.loginStep tells a code challenge from a session
+- ask for a code, type it with a new password, then sign in
+- a short new password is refused before anything is sent
 
 **`test/theme_test.dart`** (15)
 

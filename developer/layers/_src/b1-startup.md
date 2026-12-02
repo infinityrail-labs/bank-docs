@@ -63,6 +63,7 @@ This is the whole job of `main()`, step by step (the function is about 130 lines
 | `TRUST_PROXY` | read the client address from `X-Forwarded-For` (only behind your own proxy) | off |
 | `ANCHOR_INTERVAL_SECS` | how often to anchor and re-verify the ledger | `3600` |
 | `AUTO_RECOVERY`, `RECOVERY_INTERVAL_SECS` | collect owed money automatically | off, `300` |
+| `NOTIFY_URL`, `NOTIFY_TOKEN` | where password-reset messages are POSTed (your email/SMS gateway) and its bearer token | messages are only written to the server log (development only; the server warns) |
 | `ALLOW_HTTP_WEBHOOKS` | **development only**: allow http and private addresses | off |
 | `ALLOW_INVALID_CHAIN` | start despite a failed ledger check | off |
 

@@ -1,6 +1,6 @@
 # App layer D: Screens (`lib/ui/`)
 
-*Customer app, layer D of G. Generated numbers were measured on 2026-12-01.*
+*Customer app, layer D of G. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 Screens are what the person **sees and taps**. They draw data from `AppState`, call its methods when something is tapped, and contain **no banking decisions**.
@@ -37,17 +37,17 @@ flowchart TB
 ## The numbers
 | Measure | Number |
 |---|---:|
-| Files | 20 |
-| Lines in total | 2,727 |
-| Lines of real code | 2,487 |
-| Lines of comments (explanations) | 52 |
-| Functions | 77 |
-| Decisions: `if` | 95 |
+| Files | 21 |
+| Lines in total | 2,931 |
+| Lines of real code | 2,675 |
+| Lines of comments (explanations) | 55 |
+| Functions | 83 |
+| Decisions: `if` | 106 |
 | Decisions: `switch` blocks | 1 |
-| Decisions: one-line `a ? b : c` | 67 |
+| Decisions: one-line `a ? b : c` | 77 |
 | Loops (`for` + `while` + `loop`) | 15 |
 | Hidden loops (`.map`, `.filter`, ...) | 9 |
-| Types you can create | 32 |
+| Types you can create | 34 |
 | Automated tests | 0 |
 | Deepest `{ }` nesting in any file | 6 |
 
@@ -65,7 +65,8 @@ flowchart TB
 | `lib/ui/dashboard/week_flow_card.dart` | 51 | 2 | 0 | 0 | 0 | Money in and out over the last seven days. |
 | `lib/ui/dashboard_page.dart` | 135 | 4 | 2 | 0 | 0 | The Home screen: your balance, your cards, quick buttons, and recent activity. |
 | `lib/ui/home_shell.dart` | 159 | 4 | 4 | 0 | 0 | The frame around the signed-in app: the top bar, the menu (side rail or bottom bar) and which page shows. |
-| `lib/ui/login_screen.dart` | 364 | 10 | 14 | 0 | 0 | The sign-in and sign-up screen, with the extra step for the one-time code. |
+| `lib/ui/login_screen.dart` | 377 | 10 | 15 | 0 | 0 | The sign-in and sign-up screen, with the extra step for the one-time code. |
+| `lib/ui/security/forgot_password.dart` | 191 | 6 | 10 | 0 | 0 | Forgot password: ask for a code by email, then type the code and a new password. |
 | `lib/ui/security/lock_screen.dart` | 108 | 4 | 4 | 0 | 0 | Covers the app until the MPIN is entered. |
 | `lib/ui/security/mpin_dialogs.dart` | 116 | 2 | 6 | 0 | 0 | Setting or changing the MPIN, and signing out everywhere. |
 | `lib/ui/security/pin_field.dart` | 74 | 2 | 1 | 0 | 0 | The 6-digit MPIN box and the dialog that asks for it. |
@@ -86,6 +87,7 @@ flowchart TB
 | **Add money** | `add_money_page.dart` | a 3-step indicator (Amount, Pay, Done), the **QR code**, an "open UPI app" button, a copyable link; **checks every 3 seconds** until the bank confirms | `createUpiSession`, `upiSession` | `accounts` |
 | **Settings** | `settings_page.dart` | who you are, light/dark, the **Security card**, the server address, sign out | theme controller, `signOut` | `email`, `security` |
 | **Search palette** | `command_palette.dart` | type to filter: send, add money, open account, go to Home/Settings, toggle dark, refresh, sign out; **Enter** runs the first match | the chosen action | - |
+| **Forgot password** | `security/forgot_password.dart` | step 1: email; step 2: the emailed code and a new password (at least 12 characters, checked before anything is sent); then "Back to sign in". Reached from "Forgot password?" on the sign-in screen | `api.requestPasswordReset`, `api.confirmPasswordReset` | - |
 | **Lock screen** | `security/lock_screen.dart` | asks for the MPIN | `unlock` | `email` |
 | **Two-factor and MPIN** | `security/` | enable (QR + secret + code, then the **recovery codes shown once**), disable (password + code), set or change the MPIN (typed twice), sign out everywhere | `api.twoFactor*`, `setMpin`, `signOutEverywhere` | `security` |
 
@@ -164,6 +166,10 @@ Widget build(BuildContext context) {
 **`lib/ui/login_screen.dart`**
 
 - `class LoginScreen`
+
+**`lib/ui/security/forgot_password.dart`**
+
+- `class ForgotPasswordPage`
 
 **`lib/ui/security/lock_screen.dart`**
 

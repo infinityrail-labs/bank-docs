@@ -1,6 +1,6 @@
 # Layer 7: Rails, the roads to other banks (`rails/`)
 
-*Backend, layer 7 of 8. Generated numbers were measured on 2026-12-01.*
+*Backend, layer 7 of 8. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 A **rail** is a road money travels on between banks (**UPI, IMPS, NEFT, RTGS**). This layer defines **one small interface** every bank connection must follow, ships a **pretend bank** for testing, and **chooses** between banks.

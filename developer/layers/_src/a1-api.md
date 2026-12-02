@@ -55,7 +55,7 @@ Money in the app is **always an integer in the smallest unit** (paise for INR): 
 ### What the app can ask for
 | Group | Methods |
 |---|---|
-| Sign in | `register`, `loginStep` (a session **or** a "code needed" ticket), `loginTwoFactor`, `logout`, `logoutEverywhere`, `myEmail` |
+| Sign in | `register`, `loginStep` (a session **or** a "code needed" ticket), `loginTwoFactor`, `requestPasswordReset`, `confirmPasswordReset`, `logout`, `logoutEverywhere`, `myEmail` |
 | Security | `securityStatus`, `twoFactorSetup`, `twoFactorEnable`, `twoFactorDisable`, `setMpin`, `verifyMpin` |
 | Accounts | `accounts`, `openAccount`, `statement(accountId, {limit, before})` |
 | Money | `transfer(from, to, amountMinor, idempotencyKey, {mpin})`, `createUpiSession`, `upiSession` |

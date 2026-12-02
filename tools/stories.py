@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ACTORS = {
     "Ramu": "Ramu (customer)", "App": "Ramu's app", "Desk": "Reception desk", "Guard": "Guard (security)",
     "Hari": "Hari (cashier)", "Book": "Ledger (database)", "Somu": "Somu's server", "Bank": "Other bank",
-    "Console": "Operator console", "HariS": "Hari (staff)", "Crew": "Night crew", "Play": "Play bank (simulator)", "Out": "Copy outside the bank",
+    "Console": "Operator console", "HariS": "Hari (staff)", "Crew": "Night crew", "Play": "Play bank (simulator)", "Out": "Copy outside the bank", "Mail": "Mail service",
 }
 
 STORIES = [
@@ -190,6 +190,24 @@ STORIES = [
         ],
         teaches="Chores on a timer, numbers on a wall, backups you have actually restored.",
         code=["Layer 8 `worker.rs`, `metrics.rs`", "`bank-platform/ops/`", "`scripts/restore_drill.sh`"],
+    ),
+    dict(
+        id="s11", title="Ramu forgets his password",
+        intro="Ramu has not opened the app for a month and cannot remember his password. He taps \"Forgot password?\".",
+        actors=["Ramu", "App", "Desk", "Guard", "Book", "Mail"],
+        steps=[
+            ("Ramu", "App", "I forgot my password", "Ramu types his email and asks for a code.", "msg"),
+            ("App", "Desk", "send a code to this email", "The app hands the email to the reception desk.", "msg"),
+            ("Desk", "Guard", "is there such a customer?", "The guard looks Ramu up. If there is no such email, the guard simply does nothing, and the desk gives the same answer anyway.", "msg"),
+            ("Guard", "Book", "keep a fingerprint of a 6-digit code", "The guard makes a random 6-digit code and saves only its fingerprint. The code is good for 10 minutes. Asking again replaces it, and asking twice within a minute is ignored, so nobody can flood Ramu's inbox.", "msg"),
+            ("Guard", "Mail", "email this code to Ramu", "The code goes to the mail service. The bank does not care which company delivers it: the delivery address is a setting.", "msg"),
+            ("Desk", "App", "if that email has an account, a code is on its way", "The desk answers the same words whether or not the email exists, so a stranger cannot use this to find out who banks here.", "ret"),
+            ("Ramu", "App", "the code and a new password", "Ramu reads the code in his email and types it with a new password of at least 12 characters. A too-short password is refused before the code is used up.", "msg"),
+            ("Guard", "Book", "right code? change the password, end every old session", "If the code matches and is fresh, one all-or-nothing change saves the new password and signs Ramu out everywhere, so a thief who knew the old password is thrown out. Five wrong guesses burn the code.", "msg"),
+            ("App", "Ramu", "Back to sign in", "Ramu signs in with the new password. If he had two-factor and an MPIN, they still protect him: a reset never switches off a second lock.", "ret"),
+        ],
+        teaches="A reset code is short-lived and limited to five tries, the answer never reveals who has an account, and resetting a password never removes the other locks.",
+        code=["Layer 4 `reset.rs`, `notify.rs`", "Layer 2 `routes/auth.rs`", "App layer D `security/forgot_password.dart`", "Diagram 13 in the architecture page"],
     ),
 ]
 

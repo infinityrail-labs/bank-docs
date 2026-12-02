@@ -295,3 +295,36 @@
 \item \textbf{Hari (staff).} The runbook says, for each alarm, what it means and the first thing to do.
 \end{enumerate}
 \noindent\fcolorbox{teal}{softteal}{\parbox{0.97\textwidth}{\small\textbf{What it teaches:} Chores on a timer, numbers on a wall, backups you have actually restored.\\ \textbf{Where to read the code:} Layer 8 worker.rs, metrics.rs; bank-platform/ops/; scripts/restore\_drill.sh.}}
+\newpage\figtitle{Story 11: Ramu forgets his password}{Ramu has not opened the app for a month and cannot remember his password. He taps "Forgot password?".}
+\begin{center}\adjustbox{max width=\textwidth,max height=0.46\textheight}{%
+\begin{tikzpicture}
+  \node[part, minimum width=30mm] at (0.0,0) {Ramu (customer)};
+  \node[part, minimum width=30mm] at (6.4,0) {Ramu's app};
+  \node[part, minimum width=30mm] at (12.8,0) {Reception desk};
+  \node[part, minimum width=30mm] at (19.200000000000003,0) {Guard (security)};
+  \node[part, minimum width=30mm] at (25.6,0) {Ledger (database)};
+  \node[part, minimum width=30mm] at (32.0,0) {Mail service};
+  \lifelines{0.0,6.4,12.8,19.200000000000003,25.6,32.0}{-0.6}{-11.65}
+  \msg{0.0}{6.4}{-1.4}{1. I forgot my password}
+  \msg{6.4}{12.8}{-2.55}{2. send a code to this email}
+  \msg{12.8}{19.200000000000003}{-3.6999999999999997}{3. is there such a customer?}
+  \msg{19.200000000000003}{25.6}{-4.85}{4. keep a fingerprint of a 6-digit code}
+  \msg{19.200000000000003}{32.0}{-6.0}{5. email this code to Ramu}
+  \ret{12.8}{6.4}{-7.15}{6. if that email has an account, a code is on its way}
+  \msg{0.0}{6.4}{-8.3}{7. the code and a new password}
+  \msg{19.200000000000003}{25.6}{-9.450000000000001}{8. right code? change the password, end every old session}
+  \ret{6.4}{0.0}{-10.600000000000001}{9. Back to sign in}
+\end{tikzpicture}}\end{center}
+\vspace{2mm}{\small\textbf{In plain words}}\par\vspace{1mm}
+\begin{enumerate}\setlength\itemsep{0pt}\small
+\item \textbf{Ramu (customer) to Ramu's app.} Ramu types his email and asks for a code.
+\item \textbf{Ramu's app to Reception desk.} The app hands the email to the reception desk.
+\item \textbf{Reception desk to Guard (security).} The guard looks Ramu up. If there is no such email, the guard simply does nothing, and the desk gives the same answer anyway.
+\item \textbf{Guard (security) to Ledger (database).} The guard makes a random 6-digit code and saves only its fingerprint. The code is good for 10 minutes. Asking again replaces it, and asking twice within a minute is ignored, so nobody can flood Ramu's inbox.
+\item \textbf{Guard (security) to Mail service.} The code goes to the mail service. The bank does not care which company delivers it: the delivery address is a setting.
+\item \textbf{Reception desk to Ramu's app.} The desk answers the same words whether or not the email exists, so a stranger cannot use this to find out who banks here.
+\item \textbf{Ramu (customer) to Ramu's app.} Ramu reads the code in his email and types it with a new password of at least 12 characters. A too-short password is refused before the code is used up.
+\item \textbf{Guard (security) to Ledger (database).} If the code matches and is fresh, one all-or-nothing change saves the new password and signs Ramu out everywhere, so a thief who knew the old password is thrown out. Five wrong guesses burn the code.
+\item \textbf{Ramu's app to Ramu (customer).} Ramu signs in with the new password. If he had two-factor and an MPIN, they still protect him: a reset never switches off a second lock.
+\end{enumerate}
+\noindent\fcolorbox{teal}{softteal}{\parbox{0.97\textwidth}{\small\textbf{What it teaches:} A reset code is short-lived and limited to five tries, the answer never reveals who has an account, and resetting a password never removes the other locks.\\ \textbf{Where to read the code:} Layer 4 reset.rs, notify.rs; Layer 2 routes/auth.rs; App layer D security/forgot\_password.dart; Diagram 13 in the architecture page.}}

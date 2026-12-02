@@ -18,7 +18,7 @@ RUST_LAYERS = [
     ("1  Start-up and wiring", ["src/main.rs"]),
     ("2  HTTP reception desk", ["src/routes/", "src/api_v1.rs", "src/ui.rs"]),
     ("3  Banking rules (the cashier)", ["src/bank.rs", "src/controls.rs", "src/currency.rs", "src/models.rs", "src/errors.rs"]),
-    ("4  Security and records", ["src/auth.rs", "src/security.rs", "src/ratelimit.rs", "src/audit.rs"]),
+    ("4  Security and records", ["src/auth.rs", "src/security.rs", "src/reset.rs", "src/notify.rs", "src/ratelimit.rs", "src/audit.rs"]),
     ("5  Money in: UPI, cards, owed money, review", ["src/payments.rs", "src/upi.rs", "src/cards", "src/receivables.rs", "src/review.rs"]),
     ("6  Platform for companies (tenants, payouts, webhooks)", ["src/tenant/", "src/webhooks.rs"]),
     ("7  Bank connections (rails)", ["src/rails/"]),

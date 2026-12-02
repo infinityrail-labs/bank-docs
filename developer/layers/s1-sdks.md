@@ -1,6 +1,6 @@
 # The SDKs: client libraries for companies (`bank-sdks`)
 
-*Python, JavaScript and Dart. Files measured on 2026-12-01.*
+*Python, JavaScript and Dart. Files measured on 2026-12-02.*
 
 ## In one sentence
 Three small libraries that let a **company's server** use the bank's API in a few lines, with the **safe habits built in**: retries that cannot pay twice, and webhook signature checking.
@@ -30,9 +30,21 @@ flowchart LR
 ## The files
 | File | Lines |
 |---|---:|
+| `.github/ISSUE_TEMPLATE/bug_report.md` | 12 |
+| `.github/ISSUE_TEMPLATE/feature_request.md` | 8 |
+| `.github/copilot-instructions.md` | 2 |
+| `.github/dependabot.yml` | 11 |
+| `.github/pull_request_template.md` | 10 |
 | `.github/workflows/ci.yml` | 29 |
 | `.gitignore` | 6 |
-| `README.md` | 26 |
+| `AGENTS.md` | 32 |
+| `CHANGELOG.md` | 13 |
+| `CLAUDE.md` | 6 |
+| `CONTRIBUTING.md` | 72 |
+| `GEMINI.md` | 4 |
+| `LICENSE` | 22 |
+| `README.md` | 32 |
+| `SECURITY.md` | 35 |
 | `dart/lib/bank_client.dart` | 207 |
 | `dart/pubspec.lock` | 390 |
 | `dart/pubspec.yaml` | 15 |

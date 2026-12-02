@@ -1,6 +1,6 @@
 # Layer 3: Banking rules, the cashier (`bank.rs`, `controls.rs`, `currency.rs`, `models.rs`, `errors.rs`)
 
-*Backend, layer 3 of 8. Generated numbers were measured on 2026-12-01.*
+*Backend, layer 3 of 8. Generated numbers were measured on 2026-12-02.*
 
 ## In one sentence
 The cashier layer is where **money actually changes**: every deposit, withdrawal and transfer is done here, in locked, **all-or-nothing** steps, with **no HTTP** anywhere in sight.

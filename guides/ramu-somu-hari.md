@@ -438,6 +438,52 @@ sequenceDiagram
 
 **Where to read the code:** Layer 8 `worker.rs`, `metrics.rs`; `bank-platform/ops/`; `scripts/restore_drill.sh`.
 
+## Story 11: Ramu forgets his password
+
+Ramu has not opened the app for a month and cannot remember his password. He taps "Forgot password?".
+
+![Story 11: Ramu forgets his password](../diagrams/story-11.png)
+
+<details><summary>Diagram source (Mermaid)</summary>
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Ramu as Ramu (customer)
+  participant App as Ramu's app
+  participant Desk as Reception desk
+  participant Guard as Guard (security)
+  participant Book as Ledger (database)
+  participant Mail as Mail service
+  Ramu->>App: I forgot my password
+  App->>Desk: send a code to this email
+  Desk->>Guard: is there such a customer?
+  Guard->>Book: keep a fingerprint of a 6-digit code
+  Guard->>Mail: email this code to Ramu
+  Desk-->>App: if that email has an account, a code is on its way
+  Ramu->>App: the code and a new password
+  Guard->>Book: right code? change the password, end every old session
+  App-->>Ramu: Back to sign in
+```
+
+</details>
+
+**In plain words**
+
+1. **Ramu (customer) to Ramu's app: I forgot my password.** Ramu types his email and asks for a code.
+2. **Ramu's app to Reception desk: send a code to this email.** The app hands the email to the reception desk.
+3. **Reception desk to Guard (security): is there such a customer?.** The guard looks Ramu up. If there is no such email, the guard simply does nothing, and the desk gives the same answer anyway.
+4. **Guard (security) to Ledger (database): keep a fingerprint of a 6-digit code.** The guard makes a random 6-digit code and saves only its fingerprint. The code is good for 10 minutes. Asking again replaces it, and asking twice within a minute is ignored, so nobody can flood Ramu's inbox.
+5. **Guard (security) to Mail service: email this code to Ramu.** The code goes to the mail service. The bank does not care which company delivers it: the delivery address is a setting.
+6. **Reception desk to Ramu's app: if that email has an account, a code is on its way.** The desk answers the same words whether or not the email exists, so a stranger cannot use this to find out who banks here.
+7. **Ramu (customer) to Ramu's app: the code and a new password.** Ramu reads the code in his email and types it with a new password of at least 12 characters. A too-short password is refused before the code is used up.
+8. **Guard (security) to Ledger (database): right code? change the password, end every old session.** If the code matches and is fresh, one all-or-nothing change saves the new password and signs Ramu out everywhere, so a thief who knew the old password is thrown out. Five wrong guesses burn the code.
+9. **Ramu's app to Ramu (customer): Back to sign in.** Ramu signs in with the new password. If he had two-factor and an MPIN, they still protect him: a reset never switches off a second lock.
+
+**What it teaches:** A reset code is short-lived and limited to five tries, the answer never reveals who has an account, and resetting a password never removes the other locks.
+
+**Where to read the code:** Layer 4 `reset.rs`, `notify.rs`; Layer 2 `routes/auth.rs`; App layer D `security/forgot_password.dart`; Diagram 13 in the architecture page.
+
 ## Words to remember
 
 | Word | Ramu, Somu and Hari's meaning |
