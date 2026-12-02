@@ -39,32 +39,32 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 12 |
-| Lines in total | 2,002 |
-| Lines of real code | 1,596 |
-| Lines of comments (explanations) | 182 |
-| Functions | 124 |
-| Functions that wait (`async`) | 102 |
-| Decisions: `if` | 21 |
-| Decisions: `match` blocks, with their branches | 5, 14 branches |
+| Lines in total | 2,241 |
+| Lines of real code | 1,803 |
+| Lines of comments (explanations) | 193 |
+| Functions | 130 |
+| Functions that wait (`async`) | 109 |
+| Decisions: `if` | 24 |
+| Decisions: `match` blocks, with their branches | 6, 17 branches |
 | Loops (`for` + `while` + `loop`) | 0 |
-| Hidden loops (`.map`, `.filter`, ...) | 7 |
-| Types you can create | 42 |
+| Hidden loops (`.map`, `.filter`, ...) | 8 |
+| Types you can create | 44 |
 | Database questions (`sqlx::query`) | 0 |
-| Automated tests | 2 |
+| Automated tests | 8 |
 | Deepest `{ }` nesting in any file | 4 |
-| Longest functions | `routes` (44 lines); `cors` (35 lines); `confirm_payment` (31 lines) |
+| Longest functions | `routes` (45 lines); `cors` (35 lines); `confirm_payment` (31 lines) |
 
 ## The files
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
-| `src/api_v1.rs` | 755 | 55 | 0 | 0 | 0 | The client-facing API (`/v1`) and the operator endpoints that create clients. |
-| `src/routes/accounts.rs` | 152 | 10 | 0 | 0 | 0 | Customer accounts and money: open, list, withdraw, transfer, statements, exchange rates. |
-| `src/routes/admin.rs` | 196 | 12 | 3 | 0 | 0 | Operator-only endpoints: refunds, review queue, receivables, disputes, settlements, audit log. |
+| `src/api_v1.rs` | 772 | 56 | 0 | 0 | 0 | The client-facing API (`/v1`) and the operator endpoints that create clients. |
+| `src/routes/accounts.rs` | 174 | 11 | 0 | 0 | 0 | Customer accounts and money: open, list, withdraw, transfer, statements, exchange rates. |
+| `src/routes/admin.rs` | 258 | 16 | 5 | 0 | 0 | Operator-only endpoints: refunds, review queue, receivables, disputes, settlements, audit log. |
 | `src/routes/auth.rs` | 184 | 15 | 1 | 0 | 0 | Customer sign-in: register, log in (with an optional second step), two-factor, MPIN, sign out. |
-| `src/routes/caller.rs` | 71 | 6 | 1 | 0 | 0 | Who is calling: customer login, operator token, and shortcuts for optional services. |
+| `src/routes/caller.rs` | 207 | 6 | 2 | 0 | 6 | Who is calling: customer login, operator token, and shortcuts for optional services. |
 | `src/routes/cards.rs` | 54 | 4 | 0 | 0 | 0 | Card payments: create an order, read it, and the provider's signed webhook. |
-| `src/routes/chain.rs` | 70 | 5 | 0 | 0 | 0 | The tamper-evident hash chain: read it, verify it, publish anchors. |
-| `src/routes/health.rs` | 61 | 3 | 5 | 0 | 0 | Liveness, readiness and the Prometheus metrics page. |
+| `src/routes/chain.rs` | 71 | 5 | 0 | 0 | 0 | The tamper-evident hash chain: read it, verify it, publish anchors. |
+| `src/routes/health.rs` | 62 | 3 | 5 | 0 | 0 | Liveness, readiness and the Prometheus metrics page. |
 | `src/routes/middleware.rs` | 162 | 6 | 10 | 0 | 1 | Layers around every request: security headers, request metrics, browser access (CORS), rate limits. |
 | `src/routes/mod.rs` | 121 | 1 | 0 | 0 | 0 | The HTTP endpoints. Each handler: read the request, call the bank, return JSON. |
 | `src/routes/upi.rs` | 99 | 5 | 1 | 0 | 0 | Adding money by UPI: payment sessions, the QR code, and the bank's signed confirmation. |
@@ -96,7 +96,7 @@ async fn transfer(
 |---|---|---|---|
 | Signed-in customer | `user: AuthUser` | `Authorization: Bearer <session token>` | `401` "login required" |
 | Client company | `TenantAuth(ctx): TenantAuth` | `Authorization: Bearer bk_test_...` (or `bk_live_...`) | `401`; also counts against that key's own rate allowance (default 1,200 per minute) |
-| Operator (staff) | `admin(&state, &headers)?` | `Authorization: Bearer <ADMIN_TOKEN>` | `401`, or `503` if no admin token is configured at all |
+| Operator (staff) | `admin(&state, &headers, Need::Read\|Support\|Finance\|Admin).await?` | `Authorization: Bearer <ADMIN_TOKEN>` (the owner, always `admin`) or an operator's own `op_...` token | `401` (unknown or switched-off key), `403` (role too weak), or `503` if no admin token is configured at all |
 | A bank or card provider | the handler checks a signature header over the **raw** body | an HMAC signature | `401` "invalid signature" |
 
 Two details worth knowing:
@@ -172,7 +172,7 @@ Every endpoint, who may call it, and where its code is: [the API cheat sheet](..
 **`src/routes/caller.rs`**
 
 - `fn bearer(headers: &HeaderMap) -> &str`: Pull the bearer token out of the Authorization header.
-- `fn admin(state: &AppState, headers: &HeaderMap) -> Result<String, BankError>`: Only requests carrying the admin token get through.
+- `async fn admin(state: &AppState, headers: &HeaderMap, need: Need) -> Result<String, BankError>`: Only operators get through, and only if their role allows `need`.
 - `async fn audited(state: &AppState, actor: &str, action: &str, target: &str, detail: serde_json::Value) -> Result<(), BankError>`: Write the audit entry BEFORE the action, so nothing an admin does can go unrecorded.
 - `fn payments(state: &AppState) -> Result<&Payments, BankError>`
 - `fn cards(state: &AppState) -> Result<&Cards, BankError>`
@@ -215,18 +215,19 @@ A rule returns `Err(BankError::X)`. Layer 2 does **not** write error text. `erro
 
 | Failure | What the person reads | HTTP | Raised how often, in which files |
 |---|---|---:|---|
+| `InvalidRequest` | invalid request body | 400 | 3: `admin.rs`, `upi.rs` |
 | `PlatformDisabled` | the client platform is not enabled on this server | 503 | 2: `admin.rs`, `api_v1.rs` |
 | `RateLimited` | too many requests, slow down | 429 | 2: `api_v1.rs`, `middleware.rs` |
 | `InvalidAction` | this action is not allowed for this item | 400 | 2: `api_v1.rs` |
+| `Unauthorized` | missing or wrong admin token | 401 | 2: `admin.rs`, `caller.rs` |
 | `ItemNotFound` | item not found | 404 | 1: `api_v1.rs` |
 | `AdminDisabled` | admin endpoints are not enabled on this server | 503 | 1: `caller.rs` |
-| `Unauthorized` | missing or wrong admin token | 401 | 1: `caller.rs` |
+| `InsufficientRole` | your operator role is not allowed to do this | 403 | 1: `caller.rs` |
 | `UpiNotConfigured` | UPI is not configured on this server | 503 | 1: `caller.rs` |
 | `CardsNotConfigured` | card payments are not configured on this server | 503 | 1: `caller.rs` |
 | `Internal` | internal error | 500 | 1: `health.rs` |
 | `ConfirmationsDisabled` | payment confirmations are not enabled on this server | 503 | 1: `upi.rs` |
 | `BadSignature` | invalid signature | 401 | 1: `upi.rs` |
-| `InvalidRequest` | invalid request body | 400 | 1: `upi.rs` |
 | `SessionNotFound` | payment session not found | 404 | 1: `upi.rs` |
 | `AmountMismatch` | amount does not match the payment session | 409 | 1: `upi.rs` |
 | `DuplicateUtr` | this bank reference was already used | 409 | 1: `upi.rs` |
@@ -238,6 +239,15 @@ Handlers never touch the database themselves except for a few lookups; the rules
 *This layer does not read or change database tables.*
 
 ## Tests
+**`src/routes/caller.rs`** (6)
+
+- The owner token can do everything and is named admin
+- Each role opens only its own doors
+- The audit name says who acted
+- Unknown tokens and switched off operators are refused
+- Operator tokens are stored only as hashes and never listed
+- Without an owner token the admin area is off even for operators
+
 **`src/routes/middleware.rs`** (1)
 
 - Only exact listed origins are allowed

@@ -35,28 +35,28 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 5 |
-| Lines in total | 1,537 |
-| Lines of real code | 1,270 |
-| Lines of comments (explanations) | 152 |
-| Functions | 45 |
-| Functions that wait (`async`) | 27 |
-| Decisions: `if` | 37 |
-| Decisions: `match` blocks, with their branches | 7, 112 branches |
+| Lines in total | 1,578 |
+| Lines of real code | 1,304 |
+| Lines of comments (explanations) | 157 |
+| Functions | 46 |
+| Functions that wait (`async`) | 28 |
+| Decisions: `if` | 39 |
+| Decisions: `match` blocks, with their branches | 7, 113 branches |
 | Loops (`for` + `while` + `loop`) | 6 |
 | Hidden loops (`.map`, `.filter`, ...) | 13 |
 | Types you can create | 7 |
-| Database questions (`sqlx::query`) | 34 |
+| Database questions (`sqlx::query`) | 36 |
 | Automated tests | 25 |
 | Deepest `{ }` nesting in any file | 5 |
-| Longest functions | `transfer` (112 lines); `fmt` (67 lines); `into_response` (49 lines) |
+| Longest functions | `transfer` (112 lines); `fmt` (68 lines); `check_outflow_in` (50 lines) |
 
 ## The files
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
 | `src/bank.rs` | 988 | 32 | 27 | 6 | 21 | The rules of the bank, stored in PostgreSQL. No HTTP in here. |
-| `src/controls.rs` | 68 | 2 | 4 | 0 | 0 | Who may send money out, and how much. Enforced inside the same database transaction that |
+| `src/controls.rs` | 105 | 3 | 6 | 0 | 0 | Who may send money out, and how much. Enforced inside the same database transaction that |
 | `src/currency.rs` | 130 | 5 | 5 | 0 | 4 | World currencies and exchange-rate math. No floating point anywhere. |
-| `src/errors.rs` | 216 | 4 | 1 | 0 | 0 | Every failure the bank can report, and the HTTP status it maps to. |
+| `src/errors.rs` | 220 | 4 | 1 | 0 | 0 | Every failure the bank can report, and the HTTP status it maps to. |
 | `src/models.rs` | 135 | 2 | 0 | 0 | 0 | The data the bank stores. No logic here. |
 
 ## The six ideas this layer is built on
@@ -152,6 +152,7 @@ let rounded = (numerator + denominator / 2) / denominator;
 **`src/controls.rs`**
 
 - `async fn outflow_last_day(conn: &mut PgConnection, account_id: uuid::Uuid, now: i64) -> Result<Cents, BankError>`: Total sent out of this account in the last 24 hours.
+- `async fn outflow_last_day_for_customer(conn: &mut PgConnection, user_id: uuid::Uuid, currency: &str, now: i64) -> Result<Cents, BankError>`: Total sent out of ALL of this customer's accounts of one currency in the last 24 hours.
 - `async fn check_outflow_in(conn: &mut PgConnection, account: &Account, amount: Cents, now: i64) -> Result<(), BankError>`: Can `amount` leave this account now?
 
 **`src/currency.rs`**
@@ -180,7 +181,7 @@ let rounded = (numerator + denominator / 2) / denominator;
 | `InvalidAmount` | amount must be greater than zero | 400 | 3: `bank.rs` |
 | `InsufficientFunds` | insufficient funds | 422 | 3: `bank.rs` |
 | `Overflow` | amount too large | 400 | 3: `bank.rs`, `currency.rs` |
-| `LimitExceeded` | this would exceed a limit on the account or the client | 422 | 2: `controls.rs` |
+| `LimitExceeded` | this would exceed a limit on the account or the client | 422 | 3: `controls.rs` |
 | `EmptyOwner` | owner name must not be empty | 400 | 1: `bank.rs` |
 | `FrozenByOperator` | the operator froze this account; only the operator can unfreeze it | 403 | 1: `bank.rs` |
 | `AccountNotEmpty` | an account can only be closed with a zero balance and no payments in flight | 409 | 1: `bank.rs` |
@@ -196,14 +197,14 @@ let rounded = (numerator + denominator / 2) / denominator;
 ## Database tables
 | Table | Queries | Files |
 |---|---:|---|
-| `accounts` | 12 | `bank.rs` |
-| `blocks` | 6 | `bank.rs`, `controls.rs` |
+| `accounts` | 13 | `bank.rs`, `controls.rs` |
+| `blocks` | 7 | `bank.rs`, `controls.rs` |
 | `chain_head` | 4 | `bank.rs` |
 | `exchange_rates` | 3 | `bank.rs` |
 | `chain_anchors` | 3 | `bank.rs` |
 | `transfers` | 2 | `bank.rs` |
+| `users` | 2 | `controls.rs` |
 | `payouts` | 1 | `bank.rs` |
-| `users` | 1 | `controls.rs` |
 | `tenants` | 1 | `controls.rs` |
 
 What each table holds: [the database guide](../06-database-guide.md).
@@ -244,6 +245,7 @@ These read like a list of promises. Each runs against a real PostgreSQL database
 
 ## How to change it
 - **A new kind of money movement** (say, a fee): add a `TransactionKind` in `models.rs`; write a function shaped like `credit_in` / `debit_in` (lock, check, set balance, `append`); wrap it in a transaction in the caller; add a test; add the kind to the SDK/consoles if people should see it.
+- **A per-customer cap** (`users.daily_limit_minor`, set with `PUT /v1/customers/{id}/limits`): after the account's own limits, `check_outflow_in` locks the customer's row (always accounts first, then the customer, so there is one lock order and no deadlock) and adds up everything the customer sent out of ALL their accounts of the SAME currency in 24 hours (`outflow_last_day_for_customer`). Over the cap gives `LimitExceeded`. Transfers between the customer's own accounts count too, so shuffling money cannot sneak under the cap. A race test sends six payouts from three accounts at once and only two fit.
 - **A new limit:** add the check to `controls::check_outflow_in`, add its failure to `BankError`, test the failure **and** the boundary (exactly at the limit is allowed).
 - **A new currency:** `currency.rs` knows the world's currencies and digits; add a rate with `PUT /rates/:code` (operator).
 

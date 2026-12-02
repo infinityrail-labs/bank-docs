@@ -61,7 +61,7 @@ async fn transfer(
 |---|---|---|---|
 | Signed-in customer | `user: AuthUser` | `Authorization: Bearer <session token>` | `401` "login required" |
 | Client company | `TenantAuth(ctx): TenantAuth` | `Authorization: Bearer bk_test_...` (or `bk_live_...`) | `401`; also counts against that key's own rate allowance (default 1,200 per minute) |
-| Operator (staff) | `admin(&state, &headers)?` | `Authorization: Bearer <ADMIN_TOKEN>` | `401`, or `503` if no admin token is configured at all |
+| Operator (staff) | `admin(&state, &headers, Need::Read\|Support\|Finance\|Admin).await?` | `Authorization: Bearer <ADMIN_TOKEN>` (the owner, always `admin`) or an operator's own `op_...` token | `401` (unknown or switched-off key), `403` (role too weak), or `503` if no admin token is configured at all |
 | A bank or card provider | the handler checks a signature header over the **raw** body | an HMAC signature | `401` "invalid signature" |
 
 Two details worth knowing:

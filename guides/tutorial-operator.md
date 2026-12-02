@@ -1,6 +1,6 @@
 # Tutorial for the bank's staff: running the operator console
 
-Open `/dashboard` and paste the **admin token**. Keep this page reachable only from your office or VPN. **Every action you take is written to the audit log before it happens.**
+Open `/dashboard` and paste your **operator token**. (Each clerk should have their own, with a role: `viewer` looks, `support` can also freeze accounts, `finance` can also decide about money, `admin` can do everything. Ask your administrator. The owner's `ADMIN_TOKEN` also works and can do everything.) Keep this page reachable only from your office or VPN. **Every action you take is written to the audit log before it happens.**
 
 <img src="../images/consoles/operator-01-overview.png" width="760" alt="Operator overview">
 
@@ -55,5 +55,6 @@ A payout in **Review** means the bank gave no clear answer. It may have been sen
 
 ## Safety reminders
 - Decisions in Review **cannot be undone**. Check with the bank first.
+- Never share your token. If a screen says "your operator role is not allowed to do this", ask an administrator: it is your role, not a fault.
 - Never share the admin token. It is not stored anywhere except this browser tab, and is cleared on sign out.
 - No real bank is connected, so live mode moves no money.

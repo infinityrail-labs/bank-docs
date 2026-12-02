@@ -92,6 +92,7 @@ These read like a list of promises. Each runs against a real PostgreSQL database
 
 ## How to change it
 - **A new kind of money movement** (say, a fee): add a `TransactionKind` in `models.rs`; write a function shaped like `credit_in` / `debit_in` (lock, check, set balance, `append`); wrap it in a transaction in the caller; add a test; add the kind to the SDK/consoles if people should see it.
+- **A per-customer cap** (`users.daily_limit_minor`, set with `PUT /v1/customers/{id}/limits`): after the account's own limits, `check_outflow_in` locks the customer's row (always accounts first, then the customer, so there is one lock order and no deadlock) and adds up everything the customer sent out of ALL their accounts of the SAME currency in 24 hours (`outflow_last_day_for_customer`). Over the cap gives `LimitExceeded`. Transfers between the customer's own accounts count too, so shuffling money cannot sneak under the cap. A race test sends six payouts from three accounts at once and only two fit.
 - **A new limit:** add the check to `controls::check_outflow_in`, add its failure to `BankError`, test the failure **and** the boundary (exactly at the limit is allowed).
 - **A new currency:** `currency.rs` knows the world's currencies and digits; add a rate with `PUT /rates/:code` (operator).
 

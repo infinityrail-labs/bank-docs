@@ -1,6 +1,6 @@
 # API cheat sheet: every endpoint
 
-*Generated on 2026-12-02 by `tools/api_list.py`. 102 endpoints.*
+*Generated on 2026-12-02 by `tools/api_list.py`. 108 endpoints.*
 
 An **endpoint** is one web address the backend answers, such as `POST /transfers`. **Who may call** tells you what proof is needed:
 
@@ -21,6 +21,7 @@ An **endpoint** is one web address the backend answers, such as `POST /transfers
 | POST | `/v1/customers` | client API key | `src/api_v1.rs` `create_customer` | Create a customer (your own id goes in external_ref; repeating the call is safe). |
 | GET | `/v1/customers` | client API key | `src/api_v1.rs` `find_or_list_customers` | Your customers, or just one if you pass external_ref. |
 | POST | `/v1/customers/:id/kyc` | client API key | `src/api_v1.rs` `set_kyc` | Record whether the customer's identity was verified. |
+| PUT | `/v1/customers/:id/limits` | client API key | `src/api_v1.rs` `set_customer_limit` |  |
 | GET | `/v1/accounts` | client API key | `src/api_v1.rs` `list_all_accounts` | All your accounts. |
 | POST | `/v1/accounts/:id/freeze` | client API key | `src/api_v1.rs` `freeze_account` | Stop an account from sending (it can still receive). |
 | POST | `/v1/accounts/:id/unfreeze` | client API key | `src/api_v1.rs` `unfreeze_account` | Undo a freeze you made (not one the operator made). |
@@ -75,6 +76,7 @@ An **endpoint** is one web address the backend answers, such as `POST /transfers
 | POST | `/accounts/:id/deposit` | operator token | `src/routes/accounts.rs` `deposit` | Operator only: put money into an account. Customers cannot create money. |
 | POST | `/accounts/:id/withdraw` | signed-in customer | `src/routes/accounts.rs` `withdraw` | Take money out of my account (needs the MPIN if one is set). |
 | GET | `/accounts/:id/transactions` | signed-in customer | `src/routes/accounts.rs` `history` | The statement: newest first, in pages. |
+| GET | `/accounts/:id/statement.pdf` | signed-in customer | `src/routes/accounts.rs` `statement_pdf` | The statement as a PDF file: the latest transactions (up to 200), newest first. |
 | GET | `/rates` | public | `src/routes/accounts.rs` `list_rates` | Exchange rates (units per 1 USD). |
 | PUT | `/rates/:code` | operator token | `src/routes/accounts.rs` `set_rate` | Operator only: set an exchange rate. |
 | POST | `/transfers` | signed-in customer | `src/routes/accounts.rs` `transfer` | Move money between accounts, with a retry-safe key (needs the MPIN if one is set). |
@@ -94,6 +96,10 @@ An **endpoint** is one web address the backend answers, such as `POST /transfers
 | POST | `/admin/settlements/import` | operator token | `src/routes/admin.rs` `import_settlement` | Operator: load the provider's settlement report to check it against our records. |
 | GET | `/admin/settlements/discrepancies` | operator token | `src/routes/admin.rs` `settlement_discrepancies` | Operator: where the provider's report and our records disagree. |
 | GET | `/admin/audit` | operator token | `src/routes/admin.rs` `audit_log` | Operator: the record of everything staff did. |
+| GET | `/admin/me` | operator token | `src/routes/admin.rs` `whoami` | Who am I, and what may I do? Any operator key works, including the owner's `ADMIN_TOKEN`. |
+| POST | `/admin/operators` | operator token | `src/routes/admin.rs` `create_operator` | Admin only. The new operator's token is in the answer ONCE and is never stored, only its hash. |
+| GET | `/admin/operators` | operator token | `src/routes/admin.rs` `list_operators` |  |
+| POST | `/admin/operators/:id/disable` | operator token | `src/routes/admin.rs` `disable_operator` | Admin only. The operator's token stops working on their next request. |
 
 ## Customer sign-in and security
 
@@ -163,9 +169,9 @@ An **endpoint** is one web address the backend answers, such as `POST /transfers
 
 | Who may call | Endpoints |
 |---|---:|
-| operator token | 35 |
-| client API key | 29 |
-| signed-in customer | 18 |
+| operator token | 39 |
+| client API key | 30 |
+| signed-in customer | 19 |
 | public | 16 |
 | signed by the bank or provider | 4 |
 

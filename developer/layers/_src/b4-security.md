@@ -80,7 +80,19 @@ A tiny in-memory counter: for each (caller, bucket) it counts requests in the cu
 Three rules, all visible in the code:
 1. **Written before the action.** `audited(...)` is called first; if writing the entry fails, the action does not happen.
 2. **Append-only.** The `admin_audit` table refuses `UPDATE` and `DELETE` (a database trigger), so history cannot be edited.
-3. **No secrets.** The "who" is `admin:` plus the first 8 hex characters of the SHA-256 of the admin token. Enough to tell tokens apart after a rotation, useless to an attacker.
+3. **No secrets, and a name.** For the owner's `ADMIN_TOKEN` the "who" is `admin:` plus the first 8 hex characters of the token's SHA-256 (enough to tell tokens apart after a rotation, useless to an attacker). For a named operator it is `operator:<name>:<first 8 of their id>`, so the log says WHO acted.
+
+## Operators and roles (`operators.rs`, `routes/caller.rs`)
+Hari used to share one key to the whole back office. Now each clerk can have their own key (`op_` + 64 hex characters, shown once, stored only as a SHA-256 hash) and one of four roles:
+
+| Role | May |
+|---|---|
+| `viewer` | look: overview, review queue, audit log, ledger check, clients, rails, metrics |
+| `support` | viewer, plus freeze and unfreeze accounts |
+| `finance` | viewer, plus money decisions: card refunds, review resolutions, receivables, disputes, settlements |
+| `admin` | everything: clients and keys, deposits, exchange rates, rails routes, and managing operators |
+
+`admin(&state, &headers, Need::X).await?` is the one gate every admin endpoint goes through (35 of them, each classified). The owner `ADMIN_TOKEN` always counts as `admin`. A real operator token with too weak a role gets **403**; an unknown or switched-off token gets **401**. Switching an operator off (`POST /admin/operators/{id}/disable`) works on their very next request. **Honest limits:** no two-person approval (one `finance` operator can approve a refund alone), and operator tokens are long-lived bearer tokens without a second factor.
 
 ## The types to know
 {{TYPES}}

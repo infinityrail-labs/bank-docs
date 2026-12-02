@@ -34,8 +34,8 @@ flowchart TB
 | Measure | Number |
 |---|---:|
 | Files | 1 |
-| Lines in total | 373 |
-| Lines of real code | 273 |
+| Lines in total | 375 |
+| Lines of real code | 275 |
 | Lines of comments (explanations) | 70 |
 | Functions | 11 |
 | Functions that wait (`async`) | 5 |
@@ -52,7 +52,7 @@ flowchart TB
 ## The file
 | File | Lines | Functions | `if` | Loops | Tests | What it says it is for |
 |---|---:|---:|---:|---:|---:|---|
-| `src/main.rs` | 373 | 11 | 9 | 0 | 0 | Entry point. Reads settings from environment variables, connects to |
+| `src/main.rs` | 375 | 11 | 9 | 0 | 0 | Entry point. Reads settings from environment variables, connects to |
 
 ## What happens, in order
 This is the whole job of `main()`, step by step (the function is about 130 lines long; the longest in the backend and worth reading once, top to bottom):

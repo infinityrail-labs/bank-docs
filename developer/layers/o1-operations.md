@@ -78,7 +78,7 @@ flowchart TB
 | `.github/copilot-instructions.md` | 2 |
 | `.github/dependabot.yml` | 15 |
 | `.github/pull_request_template.md` | 10 |
-| `.github/workflows/ci.yml` | 36 |
+| `.github/workflows/ci.yml` | 57 |
 | `.github/workflows/release.yml` | 38 |
 
 ## The image (`Dockerfile`)

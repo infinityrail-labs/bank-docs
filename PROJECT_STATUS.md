@@ -4,7 +4,7 @@ Last generated: 2026-12-02 from the organisation's GitHub Project board, "Infini
 
 > **The honest summary:** the software is built, tested and published, but **no real bank is connected and live mode moves no money**. It is a sandbox platform, not a bank. The items under "Needs people outside the code" must happen before real money is ever involved.
 
-## Done (17)
+## Done (19)
 
 | Item | Area | What it covers |
 |---|---|---|
@@ -24,9 +24,11 @@ Last generated: 2026-12-02 from the organisation's GitHub Project board, "Infini
 | Review app and SDK Dependabot PRs | Operations | Done. App and SDK action bumps, flutter_lints 6 and flutter_secure_storage 11 are applied (tests and builds pass). The two platform PRs that remain are tracked as their own items. |
 | Migrate to axum 0.8 | Platform | Done. Routes use {id} syntax, the Rail trait uses the async-trait crate. 200 tests pass. |
 | Migrate to sqlx 0.9 | Platform | Done. All 23 dynamic SQL strings were audited (only compile-time column lists are inserted; every user value is a bound parameter) and marked AssertSqlSafe. The rsa audit exception was dropped. |
+| Operator accounts with roles | Platform | Done: named operators with their own tokens and four roles (viewer, support, finance, admin) on all 35 admin endpoints, named audit entries, instant switch-off. Unit tests plus a live HTTP run with every role. See the follow-up for two-person approval and operator login with a second factor. |
+| Platform: argon2 0.6 upgrade | Security | Done. argon2 0.6 with tests that hashes made by a different library (and by the old parameters) still verify, so nobody is locked out. 214 tests; CI passes. |
 | Add a Linux desktop build to CI | Operations | Done. platforms.yml builds Android, Linux, Windows (VS 2022), macOS and iOS (unsigned) on every push; all five pass. |
 
-## In progress: partly done (5)
+## In progress: partly done (10)
 
 Each says what is finished and what is left.
 
@@ -37,6 +39,11 @@ Each says what is finished and what is left.
 | Biometric unlock in the app | App | Done in code and tested with a fake sensor; the APK has the permission and iOS has the usage text. Left, needs hardware: try it on a real Android phone and an iPhone. |
 | Mobile and desktop builds | App | Done: all five platforms build in CI on every push; Android release signing reads android/key.properties. Left: create and safeguard your Android upload key, run on real Android and Windows/Linux machines, store listings. iOS and macOS signing is tracked separately and deferred (no Apple account). |
 | Alert routing, log aggregation and SLOs | Operations | Done: SLOs and burn-rate alerts, PagerDuty/email routing examples, central logs (Loki + Promtail, verified end to end). Left, needs people: connect Alertmanager to a real on-call person, agree the targets with clients, plan log retention and access control for real money. |
+| Customer support tooling and PDF statements | Product | Done: PDF statements (GET /accounts/{id}/statement.pdf, dependency-free writer, opened in a real PDF reader). Left: a download button in the app, the same for client API keys, and staff look-up and case tools. |
+| Per-customer limits and more languages | Platform | Done: per-customer daily cap across all accounts of one currency (race-tested, SDKs updated). Left: more languages generated from openapi.yaml (not started). |
+| Quality check of the videos | Docs | Done: automated checks (levels, lengths, silences). Found: the two app tours have 7 silent stretches of 3-10 seconds where the screen is working but nobody speaks. Left: a human listening pass, and re-recording the tours with narration over those stretches. |
+| Quantum blockchain experiment | Product | Done: experiment 3, Merkle inclusion proofs (experiments/merkle-proofs, RFC 6962 shape, SHA-256 only): 660-byte proofs for a million blocks, verified in about 2 microseconds, with honest limits. Left: idea 1 (signed anchors with a standardised post-quantum signature), idea 2 (hybrid key exchange) and the reading list. Nothing here makes the bank quantum-safe. |
+| Upgrade PostgreSQL 17 to 19 (database and backup image together) | Operations | Done: the full test suite passes on PostgreSQL 17, 18 and 19, and CI now also runs it on 19. Left: the real upgrade of a live database (dump/restore or pg_upgrade), the backup image and a restore drill, staging first. |
 
 ## Needs people outside the code (4)
 
@@ -49,25 +56,22 @@ These are not coding tasks. They need a partner bank, lawyers or auditors.
 | Card issuing | Compliance | Needs a card-issuing sponsor bank and PCI certification. |
 | iOS and macOS: signing and App Store (needs an Apple Developer account) | App | DEFERRED. No Apple hardware or account yet. CI already builds iOS and macOS unsigned on every push, so they will not silently break. When wanted: join the Apple Developer Program, create signing certificates and an App Store listing, test Face ID on a real iPhone, run on a real Mac. Until then ship web, Android, Windows and Linux. |
 
-## Remaining engineering and operations work (15)
+## Remaining engineering and operations work (12)
 
 | Item | Area | Detail |
 |---|---|---|
-| Independent security audit and penetration test | Security | Threat model for the ledger and auth, code audit, pen test. PCI scope if cards are ever stored. |
+| Independent security audit and penetration test | Security | Prepared: docs/THREAT_MODEL.md lists assets, actors, threats, what the code does, honest gaps and questions for a reviewer. Left: hire an independent reviewer and pen-tester (people outside the code). |
 | Real hosting and a staging environment | Operations | Managed PostgreSQL with failover, TLS ingress, staging with sandbox rails, rolling deploys. |
 | Disaster recovery for real money | Operations | Point-in-time recovery, cross-region copy, scheduled restore drills. |
 | Capacity testing on production-like hardware | Operations | The laptop run is a smoke test, not a capacity plan. Include bank-down and chaos cases. |
 | Reconcile with the real bank's settlement files | Platform | Daily statement matching against actual settlements. |
-| Operator accounts with roles | Platform | The console uses one admin token today. Add named staff, roles and two-person approval for risky actions. |
 | Double-entry accounting and general ledger | Platform | Fees are recorded but there is no general ledger. |
 | App features: payees, push notifications, certificate pinning | App | Send to a name or UPI alias instead of a full account id; push notifications; pin the server certificate. |
-| Customer support tooling and PDF statements | Product | Look-up and case tools for staff; statements as PDF. |
-| Per-customer limits and more languages | Platform | Limits are per account today. Generate more languages from openapi.yaml. |
-| Quality check of the videos | Docs | Listen to every voiceover start to finish; consider a second language. |
-| Quantum blockchain experiment | Product | Ground rules exist in docs/EXPERIMENTS.md; no code yet. |
-| Platform: argon2 0.6 upgrade | Security | Dependabot PR is open and its CI fails. Password hashing is security-critical: check the PHC string format stays compatible so existing password and MPIN hashes still verify, then add a test with a hash made by 0.5. |
-| Upgrade PostgreSQL 17 to 19 (database and backup image together) | Operations | Dependabot proposes only the backup image, which would break restores from a 17 server. Plan one change: database, backup image, restore drill, staging first. |
 | Real-device test pass | App | Run the Android APK, fingerprint/face unlock and the Linux build on real hardware; record what breaks. Needs a phone and a desktop session. |
+| Two-person approval and a second factor for operators | Security | Operator roles exist, but one finance operator can approve a refund alone and operator tokens are long-lived bearer tokens. Add maker-checker approval for refunds, write-offs and rail changes, and an operator login with a second factor. |
+| Statement download button in the app, and client-API statements | App | The PDF endpoint exists for customers. Add a download/share button in the Flutter app (web, Android, desktop) and a matching /v1 endpoint for client companies. |
+| Post-quantum signed anchors (experiment 1) | Security | Sign published ledger anchors with a standardised post-quantum signature (SLH-DSA, FIPS 205, or ML-DSA, FIPS 204) in an isolated experiment, and record the result honestly. Name the exact algorithm and what it does not protect. |
+| Payees by name in the app | App | Save payees with a nickname (backend table and endpoints, app screen) so people do not paste full account ids. |
 
 ## Proposed timeline
 
@@ -82,16 +86,19 @@ These dates are a **proposal for planning**, not a promise. They assume one smal
 | Mobile and desktop builds | In Progress | App | 2026-12-02 | 2027-01-15 |
 | Real email and SMS gateway | In Progress | Product | 2026-12-02 | 2027-02-26 |
 | Secrets in a key manager, with rotation | In Progress | Security | 2026-12-02 | 2027-03-05 |
-| Quality check of the videos | Todo | Docs | 2026-12-03 | 2026-12-08 |
+| Quality check of the videos | In Progress | Docs | 2026-12-03 | 2026-12-08 |
 | Real-device test pass | Todo | App | 2026-12-07 | 2026-12-18 |
+| Customer support tooling and PDF statements | In Progress | Product | 2027-05-03 | 2027-06-11 |
+| Per-customer limits and more languages | In Progress | Platform | 2027-05-03 | 2027-06-04 |
 
 ### Next (Q1 2027)
 
 | Item | Status | Area | Start | Target |
 |---|---|---|---|---|
 | Real hosting and a staging environment | Todo | Operations | 2027-01-11 | 2027-02-12 |
-| Platform: argon2 0.6 upgrade | Todo | Security | 2027-02-01 | 2027-02-12 |
+| Statement download button in the app, and client-API statements | Todo | App | 2027-02-01 | 2027-02-26 |
 | Disaster recovery for real money | Todo | Operations | 2027-03-01 | 2027-03-26 |
+| Two-person approval and a second factor for operators | Todo | Security | 2027-03-01 | 2027-04-09 |
 | Capacity testing on production-like hardware | Todo | Operations | 2027-03-15 | 2027-03-31 |
 
 ### Later (Q2 2027)
@@ -99,13 +106,12 @@ These dates are a **proposal for planning**, not a promise. They assume one smal
 | Item | Status | Area | Start | Target |
 |---|---|---|---|---|
 | Independent security audit and penetration test | Todo | Security | 2027-04-05 | 2027-05-14 |
-| Operator accounts with roles | Todo | Platform | 2027-04-05 | 2027-05-07 |
-| Quantum blockchain experiment | Todo | Product | 2027-04-05 | 2027-06-30 |
-| Upgrade PostgreSQL 17 to 19 (database and backup image together) | Todo | Operations | 2027-04-05 | 2027-04-30 |
+| Quantum blockchain experiment | In Progress | Product | 2027-04-05 | 2027-06-30 |
+| Upgrade PostgreSQL 17 to 19 (database and backup image together) | In Progress | Operations | 2027-04-05 | 2027-04-30 |
 | App features: payees, push notifications, certificate pinning | Todo | App | 2027-04-12 | 2027-05-28 |
 | Double-entry accounting and general ledger | Todo | Platform | 2027-04-12 | 2027-06-04 |
-| Customer support tooling and PDF statements | Todo | Product | 2027-05-03 | 2027-06-11 |
-| Per-customer limits and more languages | Todo | Platform | 2027-05-03 | 2027-06-04 |
+| Payees by name in the app | Todo | App | 2027-04-12 | 2027-05-14 |
+| Post-quantum signed anchors (experiment 1) | Todo | Security | 2027-05-03 | 2027-06-11 |
 | Reconcile with the real bank's settlement files | Todo | Platform | 2027-05-17 | 2027-06-25 |
 
 ### Outside code (long lead)

@@ -45,14 +45,14 @@ flowchart LR
 | `LICENSE` | 22 |
 | `README.md` | 32 |
 | `SECURITY.md` | 35 |
-| `dart/lib/bank_client.dart` | 207 |
+| `dart/lib/bank_client.dart` | 210 |
 | `dart/pubspec.lock` | 390 |
 | `dart/pubspec.yaml` | 15 |
 | `dart/test/bank_client_test.dart` | 65 |
-| `js/bank-client.mjs` | 179 |
+| `js/bank-client.mjs` | 183 |
 | `js/package.json` | 11 |
 | `js/test.mjs` | 64 |
-| `python/bank_client.py` | 198 |
+| `python/bank_client.py` | 202 |
 
 Each language is **one small file with no dependencies** (Python: standard library only; JavaScript: built-in `fetch`, Node 18+; Dart: `http` and `crypto`), plus its tests.
 

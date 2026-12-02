@@ -24,7 +24,9 @@ The filing cabinets have rules built into the drawers: one will not take a negat
 | `0006_controls_fees_routing.sql` | 3 | 2 | 22 | 3 | 1 | 0 | 69 |
 | `0007_two_factor_mpin.sql` | 2 | 1 | 0 | 2 | 0 | 0 | 26 |
 | `0008_password_reset.sql` | 1 | 0 | 0 | 1 | 0 | 0 | 10 |
-| **Total** | **27** | **16** | **59** | **23** | **15** | **3** | **452** |
+| `0009_customer_limit.sql` | 0 | 0 | 1 | 0 | 0 | 0 | 4 |
+| `0010_operators.sql` | 1 | 0 | 2 | 0 | 1 | 0 | 12 |
+| **Total** | **28** | **16** | **62** | **23** | **16** | **3** | **468** |
 
 The same numbers in words: **26 tables**, each created by a numbered **migration**. Every table and column is explained in [the database guide](../06-database-guide.md), and the connections between tables are drawn there too.
 

@@ -8,7 +8,7 @@ and each **column** as one line written on every card. A **migration** is a numb
 Why this matters: many safety rules live **in the database itself**. For example it refuses a negative balance and refuses to edit
 the ledger, so even a bug in the code cannot break those rules.
 
-## All 27 tables at a glance
+## All 28 tables at a glance
 
 | Table | What it is for | Made in | Columns |
 |---|---|---|---:|
@@ -39,6 +39,7 @@ the ledger, so even a bug in the code cannot break those rules.
 | `recovery_codes` | One-time recovery codes for a lost phone: stored hashed, each works once. | `0007_two_factor_mpin.sql` | 3 |
 | `mfa_challenges` | A password was right but a code is still needed: a 5-minute challenge with a try limit. | `0007_two_factor_mpin.sql` | 4 |
 | `password_resets` | Forgot-password: one emailed 6-digit code per person, valid for 10 minutes, five tries. Only a hash of the code is stored. Asking again replaces the old code. | `0008_password_reset.sql` | 5 |
+| `operators` | Named bank staff with limited roles. Each operator has their OWN token (shown once, stored only as a SHA-256 hash), so the audit log can say WHO did something, and one person can be switched off without changing everyone's token. The ADMIN_TOKEN from the environment still works and counts as the "admin" role (the owner / break-glass key). | `0010_operators.sql` | 6 |
 
 ## How the tables connect
 
@@ -785,4 +786,25 @@ erDiagram
 | `requested_at` | a whole number (large) | must be filled |  |
 | `expires_at` | a whole number (large) | must be filled |  |
 | `failures` | a whole number | must be filled; starts as `0` |  |
+
+## `0009_customer_limit.sql`
+
+**Added to existing tables**
+
+| Table | New column | Holds | Rules |
+|---|---|---|---|
+| `users` | `daily_limit_minor` | a whole number (large) | database refuses unless `daily_limit_minor IS NULL OR daily_limit_minor > 0` |
+
+## `0010_operators.sql`
+
+### `operators`: Named bank staff with limited roles. Each operator has their OWN token (shown once, stored only as a SHA-256 hash), so the audit log can say WHO did something, and one person can be switched off without changing everyone's token. The ADMIN_TOKEN from the environment still works and counts as the "admin" role (the owner / break-glass key).
+
+| Column | Holds | Rules | Note |
+|---|---|---|---|
+| `id` | an id (a long unique code) | unique id of the row |  |
+| `name` | text | must be filled; database refuses unless `name ~ '^[A-Za-z0-9 ._-]{1,40}$'` |  |
+| `role` | text | must be filled; database refuses unless `role IN ('viewer', 'support', 'finance', 'admin')` |  |
+| `token_hash` | text | must be filled; no duplicates allowed |  |
+| `created_at` | a whole number (large) | must be filled |  |
+| `disabled_at` | a whole number (large) |  |  |
 
