@@ -5,7 +5,6 @@ All notable changes to this repository are written here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
-- Dependabot for workflow updates.
 
 ## [0.1.0] - 2026-12-02
 
