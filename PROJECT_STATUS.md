@@ -48,13 +48,13 @@ Each says what is finished and what is left.
 |---|---|---|
 | Secrets in a key manager, with rotation | Security | PARTLY DONE. Done: two-factor secrets locked with AES-256-GCM, key ids, previous keys and a rotate-secrets command (212 tests). Left: the key is still application-held; moving keys into a cloud KMS/HSM needs a cloud account and a decision on which. No other reversible secrets are stored (passwords, MPINs and API keys are one-way hashes). |
 | Real email and SMS gateway | Product | PARTLY DONE. Done: tested reference email gateway. Left, needs a decision: choose a real mail and SMS provider and deploy the gateway; build SMS one-time codes (phone numbers, verification, a second-factor channel). |
-| Biometric unlock in the app | App | PARTLY DONE. Done in code and tested with a fake sensor; the APK has the permission and iOS has the usage text. Left, needs hardware: try it on a real Android phone and an iPhone. |
-| Mobile and desktop builds | App | PARTLY DONE. Done: all five platforms build in CI on every push; Android release signing reads android/key.properties. Left: create and safeguard your Android upload key, run on real Android and Windows/Linux machines, store listings. iOS and macOS signing is tracked separately and deferred (no Apple account). |
+| Biometric unlock in the app | App | PARTLY DONE. Done in code and tested with a fake sensor. Left: try it on a real Android phone and an iPhone, which is part of the item 'Real-device test pass'. |
+| Mobile and desktop builds | App | PARTLY DONE. Done: all five platforms build in CI; Android release signing reads android/key.properties. Left: create and safeguard your Android upload key, store listings. Running on real devices is tracked in 'Real-device test pass'; iOS and macOS signing in its own deferred item. |
 | Alert routing, log aggregation and SLOs | Operations | PARTLY DONE. Done: SLOs and burn-rate alerts, PagerDuty/email routing examples, central logs (Loki + Promtail, verified end to end). Left, needs people: connect Alertmanager to a real on-call person, agree the targets with clients, plan log retention and access control for real money. |
-| Customer support tooling and PDF statements | Product | PARTLY DONE. Done: PDF statements (GET /accounts/{id}/statement.pdf, dependency-free writer, opened in a real PDF reader). Left: a download button in the app, the same for client API keys, and staff look-up and case tools. |
+| Customer support tooling and PDF statements | Product | PARTLY DONE. Done: PDF statements (GET /accounts/{id}/statement.pdf). Left: staff look-up and case tools. (The statement download button and the client-API statement are tracked in their own item: 'Statement download button in the app, and client-API statements'.) |
 | Per-customer limits and more languages | Platform | PARTLY DONE. Done: per-customer daily cap across all accounts of one currency (race-tested, SDKs updated). Left: more languages generated from openapi.yaml (not started). |
 | Quality check of the videos | Docs | PARTLY DONE. In progress: the cause of the silent stretches was found (slow typing animations with no voice). Fix written: narration now plays during those actions and typing is twice as fast. Re-recording the three tours now. Left: a human listening pass. |
-| Quantum blockchain experiment | Product | PARTLY DONE. Done: experiment 3, Merkle inclusion proofs (experiments/merkle-proofs, RFC 6962 shape, SHA-256 only): 660-byte proofs for a million blocks, verified in about 2 microseconds, with honest limits. Left: idea 1 (signed anchors with a standardised post-quantum signature), idea 2 (hybrid key exchange) and the reading list. Nothing here makes the bank quantum-safe. |
+| Quantum blockchain experiment | Product | PARTLY DONE. Done: experiment 3, Merkle inclusion proofs (experiments/merkle-proofs): 660-byte proofs for a million blocks, about 2 microseconds to verify, honest limits in its README. Left: hybrid key exchange (idea 2) and the reading list (idea 4). Signed anchors (idea 1) is tracked in its own item. Nothing here makes the bank quantum-safe. |
 | Upgrade PostgreSQL 17 to 19 (database and backup image together) | Operations | PARTLY DONE. Done: the full test suite passes on PostgreSQL 17, 18 and 19, and CI now also runs it on 19. Left: the real upgrade of a live database (dump/restore or pg_upgrade), the backup image and a restore drill, staging first. |
 
 ## Needs people outside the code (4)
@@ -68,7 +68,7 @@ These are not coding tasks. They need a partner bank, lawyers or auditors.
 | Card issuing | Compliance | Needs a card-issuing sponsor bank and PCI certification. |
 | iOS and macOS: signing and App Store (needs an Apple Developer account) | App | DEFERRED. No Apple hardware or account yet. CI already builds iOS and macOS unsigned on every push, so they will not silently break. When wanted: join the Apple Developer Program, create signing certificates and an App Store listing, test Face ID on a real iPhone, run on a real Mac. Until then ship web, Android, Windows and Linux. |
 
-## Remaining engineering and operations work (12)
+## Remaining engineering and operations work (11)
 
 | Item | Area | Detail |
 |---|---|---|
@@ -78,12 +78,11 @@ These are not coding tasks. They need a partner bank, lawyers or auditors.
 | Capacity testing on production-like hardware | Operations | The laptop run is a smoke test, not a capacity plan. Include bank-down and chaos cases. |
 | Reconcile with the real bank's settlement files | Platform | Daily statement matching against actual settlements. |
 | Double-entry accounting and general ledger | Platform | Fees are recorded but there is no general ledger. |
-| App features: payees, push notifications, certificate pinning | App | Send to a name or UPI alias instead of a full account id; push notifications; pin the server certificate. |
+| App features: payees, push notifications, certificate pinning | App | Three app features in one item. (1) Payees by name: save a payee with a nickname (backend table and endpoints, app screen) so people do not paste full account ids. (2) Push notifications (needs a push provider account). (3) Certificate pinning (needs the real server certificate and a rotation plan). None started. |
 | Real-device test pass | App | Run the Android APK, fingerprint/face unlock and the Linux build on real hardware; record what breaks. Needs a phone and a desktop session. |
 | Two-person approval and a second factor for operators | Security | Operator roles exist, but one finance operator can approve a refund alone and operator tokens are long-lived bearer tokens. Add maker-checker approval for refunds, write-offs and rail changes, and an operator login with a second factor. |
 | Statement download button in the app, and client-API statements | App | The PDF endpoint exists for customers. Add a download/share button in the Flutter app (web, Android, desktop) and a matching /v1 endpoint for client companies. |
 | Post-quantum signed anchors (experiment 1) | Security | Sign published ledger anchors with a standardised post-quantum signature (SLH-DSA, FIPS 205, or ML-DSA, FIPS 204) in an isolated experiment, and record the result honestly. Name the exact algorithm and what it does not protect. |
-| Payees by name in the app | App | Save payees with a nickname (backend table and endpoints, app screen) so people do not paste full account ids. |
 
 ## Proposed timeline
 
@@ -122,7 +121,6 @@ These dates are a **proposal for planning**, not a promise. They assume one smal
 | Upgrade PostgreSQL 17 to 19 (database and backup image together) | In Progress | Operations | 2027-04-05 | 2027-04-30 |
 | App features: payees, push notifications, certificate pinning | Todo | App | 2027-04-12 | 2027-05-28 |
 | Double-entry accounting and general ledger | Todo | Platform | 2027-04-12 | 2027-06-04 |
-| Payees by name in the app | Todo | App | 2027-04-12 | 2027-05-14 |
 | Post-quantum signed anchors (experiment 1) | Todo | Security | 2027-05-03 | 2027-06-11 |
 | Reconcile with the real bank's settlement files | Todo | Platform | 2027-05-17 | 2027-06-25 |
 
