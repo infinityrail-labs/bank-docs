@@ -54,5 +54,55 @@ These are not coding tasks. They need a partner bank, lawyers or auditors.
 | Quality check of the videos | Listen to every voiceover start to finish; consider a second language. |
 | Quantum blockchain experiment | Ground rules exist in docs/EXPERIMENTS.md; no code yet. |
 
+
+## Proposed timeline
+
+These dates are a **proposal for planning**, not a promise. They assume one small team and ignore waiting time for banks, regulators and auditors. The long-lead items start now because they take longest.
+
+The same dates are on the project board's **Timeline** view.
+
+### Now (Dec 2026)
+
+| Item | Area | Start | Target |
+|---|---|---|---|
+| Quality check of the videos | Docs | 2026-12-03 | 2026-12-08 |
+| Review app and SDK Dependabot PRs | Operations | 2026-12-03 | 2026-12-10 |
+| Mobile and desktop builds | App | 2026-12-07 | 2027-01-15 |
+| Biometric unlock in the app | App | 2026-12-14 | 2027-01-15 |
+
+### Next (Q1 2027)
+
+| Item | Area | Start | Target |
+|---|---|---|---|
+| Migrate to axum 0.8 | Platform | 2027-01-04 | 2027-01-29 |
+| Real hosting and a staging environment | Operations | 2027-01-11 | 2027-02-12 |
+| Real email and SMS gateway | Product | 2027-01-18 | 2027-02-26 |
+| Migrate to sqlx 0.9 | Platform | 2027-02-01 | 2027-02-26 |
+| Secrets in a key manager, with rotation | Security | 2027-02-01 | 2027-03-05 |
+| Alert routing, log aggregation and SLOs | Operations | 2027-02-15 | 2027-03-12 |
+| Disaster recovery for real money | Operations | 2027-03-01 | 2027-03-26 |
+| Capacity testing on production-like hardware | Operations | 2027-03-15 | 2027-03-31 |
+
+### Later (Q2 2027)
+
+| Item | Area | Start | Target |
+|---|---|---|---|
+| Operator accounts with roles | Platform | 2027-04-05 | 2027-05-07 |
+| Independent security audit and penetration test | Security | 2027-04-05 | 2027-05-14 |
+| Quantum blockchain experiment | Product | 2027-04-05 | 2027-06-30 |
+| App features: payees, push notifications, certificate pinning | App | 2027-04-12 | 2027-05-28 |
+| Double-entry accounting and general ledger | Platform | 2027-04-12 | 2027-06-04 |
+| Per-customer limits and more languages | Platform | 2027-05-03 | 2027-06-04 |
+| Customer support tooling and PDF statements | Product | 2027-05-03 | 2027-06-11 |
+| Reconcile with the real bank's settlement files | Platform | 2027-05-17 | 2027-06-25 |
+
+### Outside code (long lead)
+
+| Item | Area | Start | Target |
+|---|---|---|---|
+| Connect a real bank (rail adapter + certification) | Compliance | 2026-12-07 | 2027-06-30 |
+| Regulatory and licensing route | Compliance | 2026-12-07 | 2027-06-30 |
+| Card issuing | Compliance | 2027-07-01 | 2027-12-31 |
+
 ## How to use this page
 Review the board, move items to In Progress and Done as work lands, and re-date this page when you do. If the list and the board disagree, the board is the live one.
