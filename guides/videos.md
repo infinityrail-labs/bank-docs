@@ -19,7 +19,7 @@ All six videos have a spoken voiceover. The voice is made **offline** on the com
 | [The architecture](../videos/dev-architecture.mp4) | about 60 s | The big picture, the road every request takes, a transfer, the hash chain |
 
 ## Honest notes
-- The narration now starts *before* each action and keeps talking while the app types and loads. Measured quiet stretches (no voice for 2.5 s or more): console 2 (longest 3.2 s), computer app 7 (longest 5.1 s), phone app 10 (longest 7.3 s). They are mostly the app itself working (signing in, typing a long account number). Nobody has listened to the voice start to finish yet.
+- The narration now starts *before* each action and keeps talking while the app types and loads. Measured quiet stretches (no voice for 2.5 s or more): console 2 (longest 3.2 s), computer app 7 (longest 5.1 s), phone app 7 (longest 5.3 s). They are mostly the app itself working (signing in, typing a long account number). Nobody has listened to the voice start to finish yet.
 - The developer videos are slides, not a screen recording of a terminal. The command output inside them is real, but the commands are shown with placeholders such as `$TOKEN`, and the session token is shortened.
 - The quick-start video shows `docker compose` commands without running them: they need your own secrets. The `200 passed` line is the result of the real test run when it was made, not a live run.
 - A video shows the app and the docs as they were on the day it was made. Re-make them after big changes (below).

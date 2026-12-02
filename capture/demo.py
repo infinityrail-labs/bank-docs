@@ -53,6 +53,7 @@ class Session:
         # Recording: headless Chrome gives no video of its own here, so we photograph the page many times a second
         # while we wait (see `pause`) and stitch the photos together afterwards (see `save_video`).
         self.record = record
+        self.size = size
         self.frames = []  # (file, time taken)
         self.log = []  # (time, what we did), so silent stretches can be traced back to script lines
         self.voice = []  # (time the caption appeared, spoken .wav, seconds), when narration is on
@@ -79,7 +80,8 @@ class Session:
         if not self.record:
             return
         path = self.frame_dir / f"{len(self.frames):06d}.jpg"
-        self.page.screenshot(path=str(path), type="jpeg", quality=82)
+        # A phone is drawn at 2x, which makes every picture slow to take; normal size is plenty for a phone video.
+        self.page.screenshot(path=str(path), type="jpeg", quality=82, scale="css" if self.size[0] < 600 else "device")
         self.frames.append((path, time.time()))
 
     def pause(self, ms=700):
