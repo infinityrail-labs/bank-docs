@@ -91,3 +91,6 @@ a licensed partner bank is.
 
 ## License
 MIT. See [LICENSE](LICENSE). It covers the documentation, the pictures and videos, and the scripts in this repository.
+
+## Contributing and security
+See [CONTRIBUTING.md](CONTRIBUTING.md) to help, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. License: [MIT](LICENSE).
