@@ -12,6 +12,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+import narrate
+
 APP = "http://localhost:8099"
 API = "http://localhost:18080"
 EMAIL = "asha@example.com"
@@ -52,6 +54,8 @@ class Session:
         # while we wait (see `pause`) and stitch the photos together afterwards (see `save_video`).
         self.record = record
         self.frames = []  # (file, time taken)
+        self.voice = []  # (time the caption appeared, spoken .wav), when narration is on
+        self.speech_until = 0.0  # no new scene until the voice has finished
         self.frame_dir = Path(tempfile.mkdtemp()) if record else None
 
     def open(self):
@@ -82,7 +86,7 @@ class Session:
         if not self.record:
             self.page.wait_for_timeout(ms)
             return
-        end = time.time() + ms / 1000
+        end = max(time.time() + ms / 1000, self.speech_until)
         while time.time() < end:
             self.frame()
 
@@ -110,9 +114,11 @@ class Session:
         lines.append(f"file '{self.frames[-1][0]}'")
         listing = self.frame_dir / "frames.txt"
         listing.write_text("\n".join(lines))
+        first_frame = self.frames[0][1]
         Path(mp4).parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing), "-vf", "fps=15,format=yuv420p",
                         "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-movflags", "+faststart", str(mp4)], check=True)
+        narrate.mix_into(mp4, self.voice, first_frame)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp4), "-vf", f"fps=6,scale={gif_width}:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse",
                         str(gif)], check=True)
         print("saved", mp4, f"({Path(mp4).stat().st_size // 1024} KB)", gif, f"({Path(gif).stat().st_size // 1024} KB)")
@@ -123,7 +129,13 @@ class Session:
         print("saved", path)
 
     def caption(self, text, bottom=28):
-        """Show a caption bar at the bottom of the page (it ends up in the video). Empty text hides it."""
+        """Show a caption bar at the bottom of the page (it ends up in the video). Empty text hides it.
+        With narration on, the caption is also spoken, and the next pause waits until the voice is done."""
+        if text and self.record and narrate.enabled():
+            wav, seconds = narrate.speak(text)
+            now = time.time()
+            self.voice.append((now, wav))
+            self.speech_until = now + seconds + 0.4
         self.page.evaluate(
             """([t, bottom]) => {
               let el = document.getElementById('demo-caption');

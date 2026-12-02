@@ -15,7 +15,9 @@ curl -s -o /dev/null -X POST $B/auth/register -H "$H" -d "{\"email\":\"$EMAIL\",
 T=$(curl -s -X POST $B/auth/login -H "$H" -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}" | field token)
 U="Authorization: Bearer $T"
 SAV=$(curl -s -X POST $B/accounts -H "$H" -H "$U" -d '{"owner":"Everyday savings","currency":"INR"}' | field id)
+sleep 1  # accounts are listed by creation second, so a gap keeps the order the same every time
 TRV=$(curl -s -X POST $B/accounts -H "$H" -H "$U" -d '{"owner":"Travel fund","currency":"USD"}' | field id)
+sleep 1
 SPD=$(curl -s -X POST $B/accounts -H "$H" -H "$U" -d '{"owner":"Rent and bills","currency":"INR"}' | field id)
 curl -s -o /dev/null -X POST $B/accounts/$SAV/deposit -H "$H" -H "$A" -d '{"amount_minor":18450000}'
 curl -s -o /dev/null -X POST $B/accounts/$TRV/deposit -H "$H" -H "$A" -d '{"amount_minor":125000}'

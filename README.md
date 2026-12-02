@@ -15,6 +15,11 @@ Banking software you can hand to other companies, plus a customer app on every p
 | [Customer app on a computer](videos/customer-app-tour.mp4) | Sign in, send money with an MPIN, add money by UPI, security, search, the lock screen. |
 | [Customer app on a phone](videos/customer-phone-tour.mp4) | The same on a phone. |
 | [Company portal and operator console](videos/console-tour.mp4) | A payout from a company's side, then the bank team's console. |
+| [Developers: run it in two minutes](videos/dev-quickstart.mp4) | Start the service, check it is alive, the three things to know, run the tests. |
+| [Developers: the API, call by call](videos/dev-api-walkthrough.mp4) | Register, sign in, open accounts, deposit, transfer, a safe retry, statement, ledger check. Every answer on screen is real server output. |
+| [Developers: the architecture](videos/dev-architecture.mp4) | The big picture, the request road, a transfer, the hash chain. |
+
+All videos have a spoken voiceover made **offline** with [Piper](https://github.com/OHF-Voice/piper1-gpl) (voice: LJ Speech, public domain). Setup is in `capture/narrate.py`.
 
 ![Customer app tour](videos/customer-app-tour.gif)
 
@@ -84,7 +89,9 @@ bash capture/seed.sh
 # 3. Take the pictures and videos (needs: pip install playwright, and Google Chrome):
 python3 capture/screenshots.py
 python3 capture/consoles.py
-python3 capture/videos.py all
+python3 capture/videos.py all        # the three app and console tours
+python3 capture/dev_videos.py        # the three developer videos (slides built from real command output)
+# Add PIPER_PY=... PIPER_VOICE=... in front of either to get the voiceover (see capture/narrate.py); without them the videos are silent.
 ```
 The demo data is fake. **Nothing here moves real money**: no real bank is connected, and live mode refuses requests until
 a licensed partner bank is.
