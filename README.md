@@ -56,6 +56,7 @@ Start at **[developer/README.md](developer/README.md)**. It is written so that a
 | [Glossary](developer/07-glossary.md) | Banking and programming words, A to Z |
 | [How to change things](developer/08-how-to-change-things.md) | Recipes: add an endpoint, a screen, a bank connection, a table |
 | [API cheat sheet](developer/09-api-cheatsheet.md) | All 100 endpoints, who may call each |
+| [Project status](PROJECT_STATUS.md) | What is done, what needs outside people, and what engineering work remains |
 | [Architecture in pictures](developer/10-architecture-diagrams.md) | 13 diagrams as PNG images, with Mermaid source folded underneath |
 | [Architecture as LaTeX / PDF](latex/architecture.pdf) | The same pictures drawn in TikZ for papers and print (15 pages), source in `latex/` |
 
