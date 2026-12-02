@@ -25,56 +25,60 @@ def customer_tour(pw, name, size, phone):
     nav = (lambda c: max(c, key=lambda p: p[1])) if phone else (lambda c: min(c, key=lambda p: p[0]))
     page_btn = (lambda c: min(c, key=lambda p: p[1])) if phone else (lambda c: max(c, key=lambda p: p[0]))
 
-    during("Meet Ramu. He signs in with his email and his password. The app only passes them to the bank, and the bank decides everything.")
+    during("Meet Ramu. He signs in with his email and his password. The app only passes them to the bank, and the bank decides everything. If he has turned on two-factor, the bank also asks for a code from his phone.")
     s.sign_in()
     say("Home: your balance, your accounts as cards, and your latest activity", 3200)
 
-    say("Tap a card to see every transaction")
+    during("Each account is a card. Tapping one opens its full list of transactions, newest first, so Ramu can check every rupee that came in or went out.")
     s.tap("Everyday savings", exact=False)
-    s.pause(2500)
+    s.pause(1800)
     s.tap("Back", role="*")
-    s.pause(1200)
+    s.pause(600)
 
-    say("Send money to any account")
+    during("Now Ramu pays his rent. He opens Send money, then types the other account's number and the amount. Today you paste the full account id; saved payees are planned. The bank will check his balance before anything moves.")
     s.tap_where("Send", nav)
-    s.pause(1000)
-    during("Ramu pays his rent. He types the other account's number, and the amount. Today you paste the full account id; saved payees are planned.")
+    s.pause(600)
     s.type_into("Their account id", BILLS)
     s.type_into("Amount", "1500")
-    say("Then tap Send", 1400)
+    s.pause(600)
+    say("Then tap Send, and check it once more before it goes", 2000)
+    during("Before the money moves, the bank asks for Ramu's secret M pin. Even a stolen phone that is already unlocked cannot send money without it. Ramu types it, and confirms.")
     s.tap_where("Send", page_btn)
-    say("Check it once more before it goes", 2200)
+    s.pause(500)
     s.tap("Send", -1)
-    during("Before the money moves, the bank asks for Ramu's secret M pin. Even a stolen phone that is already unlocked cannot send money without it.")
     s.type_into("MPIN", MPIN)
     s.tap("Confirm")
-    s.pause(1200)
+    s.pause(800)
     say("Sent. If the internet drops, retrying never pays twice", 3200)
 
-    s.tap_where("Add money", nav)
-    s.pause(900)
     during("To add money, Ramu types an amount and asks for a payment code. He then scans the code with any U P I app on his phone.")
+    s.tap_where("Add money", nav)
+    s.pause(600)
     s.type_into("Amount", "500")
     s.tap("Get payment code")
     say("Add money by UPI: scan the code with any UPI app", 3500)
 
+    during("In Settings, Ramu can protect his money with a second step: two-factor sign-in, an M pin, and a button that signs him out of every device at once.")
     s.tap_where("Settings", nav)
-    say("Security: two-factor sign-in, MPIN, sign out everywhere", 3000)
+    s.pause(1500)
     s.tap("Turn on")
     say("Scan this with an authenticator app, then type the 6-digit code", 3500)
+    during("Nothing changes until the code is confirmed, so Ramu cancels for now.")
     s.tap("Cancel")
     s.pause(500)
 
+    during("Search jumps anywhere in the app. On a computer, press control K.")
     if phone:
         s.tap("Search", exact=False)
     else:
         s.press("Control+k")
-    say("Search to jump anywhere (Ctrl+K on a computer)", 2600)
+    s.pause(2500)
     s.press("Escape")
-    s.pause(600)
+    s.pause(400)
 
+    during("Come back later, and the app is locked until Ramu enters his M pin. That is how it protects him if he leaves his phone on a table.")
     s.reload()
-    say("Come back later and the app is locked until you enter your MPIN", 3500)
+    s.pause(2500)
     finish(s, name, 280 if phone else 480)
 
 
@@ -84,6 +88,7 @@ def console_tour(pw):
     s = Session(pw, (1280, 720), dark=False, record=True)
     page = s.page
     say = lambda text, ms=2400: (s.caption(text), s.pause(ms))
+    during = lambda text: s.during(text)  # spoken while the next action is recorded
     click = lambda locator: (s.mark_click(*centre(locator)), locator.click(), s.frame())
 
     def centre(locator):

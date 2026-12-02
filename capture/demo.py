@@ -54,7 +54,8 @@ class Session:
         # while we wait (see `pause`) and stitch the photos together afterwards (see `save_video`).
         self.record = record
         self.frames = []  # (file, time taken)
-        self.voice = []  # (time the caption appeared, spoken .wav), when narration is on
+        self.log = []  # (time, what we did), so silent stretches can be traced back to script lines
+        self.voice = []  # (time the caption appeared, spoken .wav, seconds), when narration is on
         self.speech_until = 0.0  # no new scene until the voice has finished
         self.frame_dir = Path(tempfile.mkdtemp()) if record else None
 
@@ -83,6 +84,7 @@ class Session:
 
     def pause(self, ms=700):
         """Wait; while recording, keep taking pictures so the video shows the page moving."""
+        self.log.append((time.time(), f"pause {ms}"))
         if not self.record:
             self.page.wait_for_timeout(ms)
             return
@@ -105,23 +107,56 @@ class Session:
             [x, y],
         )
 
+    # A quiet moment in the recording (the app was busy, nobody was speaking) is shown for at most this long.
+    QUIET_CAP = 1.0
+
     def save_video(self, mp4, gif, gif_width=480):
-        """Stitch the pictures into an .mp4 and a small looping .gif, each picture shown for as long as it was current."""
+        """Stitch the pictures into an .mp4 and a small looping .gif, each picture shown for as long as it was current.
+
+        The recorder takes no pictures while it waits for the app, so those waits would be a frozen screen and silence.
+        We shorten every such wait to QUIET_CAP seconds, EXCEPT while the voice is speaking (the picture is then held
+        until the voice has finished). The spoken lines are moved earlier by exactly what was cut, so they still line up."""
         import subprocess
-        lines = []
-        for (path, t), nxt in zip(self.frames, self.frames[1:] + [(None, self.frames[-1][1] + 1.2)]):
-            lines.append(f"file '{path}'\nduration {max(nxt[1] - t, 0.04):.3f}")
+        speech = [(when, when + seconds) for when, _wav, seconds in self.voice]
+        end_time = self.frames[-1][1] + 1.2
+        starts = [t for _, t in self.frames] + [end_time]
+        lines, cut_before, kept_starts = [], 0.0, []
+        for i, (path, t) in enumerate(self.frames):
+            a, b = t, starts[i + 1]
+            gap = max(b - a, 0.04)
+            spoken_until = max([min(e, b) - a for (st, e) in speech if st < b and e > a] or [0.0])
+            keep = gap if gap <= self.QUIET_CAP else max(self.QUIET_CAP, spoken_until)
+            kept_starts.append((a, a - cut_before, keep))
+            lines.append(f"file '{path}'\nduration {keep:.3f}")
+            cut_before += gap - keep
         lines.append(f"file '{self.frames[-1][0]}'")
+
+        def moved(when):
+            """Where on the shortened timeline a moment of the original recording now falls."""
+            for a, new_a, keep in reversed(kept_starts):
+                if when >= a:
+                    return new_a + min(when - a, keep)
+            return 0.0
+
+        # Report silent stretches (no voice for 2.5 s or more) and what the script was doing in each.
+        spans = sorted(speech)
+        quiet_from = self.frames[0][1]
+        for st, en in spans + [(end_time, end_time)]:
+            if st - quiet_from >= 2.5:
+                what = [f"{name}" for (when, name) in self.log if quiet_from <= when < st]
+                print(f"  silent {st - quiet_from:4.1f}s at {quiet_from - self.frames[0][1]:5.1f}s: {' > '.join(what)[:150]}")
+            quiet_from = max(quiet_from, en)
+        first = self.frames[0][1]
+        voice = [(moved(when) - moved(first), wav) for when, wav, _seconds in self.voice]
         listing = self.frame_dir / "frames.txt"
         listing.write_text("\n".join(lines))
-        first_frame = self.frames[0][1]
         Path(mp4).parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing), "-vf", "fps=15,format=yuv420p",
                         "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-movflags", "+faststart", str(mp4)], check=True)
-        narrate.mix_into(mp4, self.voice, first_frame)
+        narrate.mix_into(mp4, voice, 0.0)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp4), "-vf", f"fps=6,scale={gif_width}:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse",
                         str(gif)], check=True)
-        print("saved", mp4, f"({Path(mp4).stat().st_size // 1024} KB)", gif, f"({Path(gif).stat().st_size // 1024} KB)")
+        print("saved", mp4, f"({Path(mp4).stat().st_size // 1024} KB)", gif, f"({Path(gif).stat().st_size // 1024} KB)", f"[cut {cut_before:.0f}s of waiting]")
 
     def shot(self, path):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -139,7 +174,7 @@ class Session:
         if text and self.record and narrate.enabled():
             wav, seconds = narrate.speak(text)
             now = time.time()
-            self.voice.append((now, wav))
+            self.voice.append((now, wav, seconds))
             self.speech_until = now + seconds + 0.4
         self.page.evaluate(
             """([t, bottom]) => {
@@ -163,6 +198,7 @@ class Session:
         return self.page.get_by_label(label, exact=True).first
 
     def type_into(self, label, text):
+        self.log.append((time.time(), f"type into {label!r}"))
         f = self.field(label)
         try:
             f.wait_for(timeout=12000)
@@ -177,8 +213,8 @@ class Session:
         if box:
             self.mark_click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
         self.pause(350)  # let the field take focus, or the first letters are lost
-        for i in range(0, len(text), 2):  # two letters per picture: still readable, half as long
-            self.page.keyboard.type(text[i : i + 2])
+        for i in range(0, len(text), 6):  # six letters per picture: still readable, and the typing no longer outlasts the voice
+            self.page.keyboard.type(text[i : i + 6])
             self.frame() if self.record else self.page.wait_for_timeout(45)
 
     def press(self, key):
@@ -196,6 +232,7 @@ class Session:
 
     def tap(self, name, index=0, exact=True, role="button"):
         """Click the index-th button called `name` (waits up to 10 s for it to appear)."""
+        self.log.append((time.time(), f"tap {name!r}"))
         for _ in range(40):
             found = self._centres(name, exact, role)
             if -len(found) <= index < len(found) and found:
@@ -209,6 +246,7 @@ class Session:
 
     def tap_where(self, name, pick, exact=True, role="button"):
         """Click the node called `name` chosen by `pick(list of [x, y, w, h])`, for names that appear twice."""
+        self.log.append((time.time(), f"tap_where {name!r}"))
         for _ in range(40):
             found = self._centres(name, exact, role)
             if found:
@@ -224,6 +262,7 @@ class Session:
         self.tap(text, index, role="*")
 
     def sign_in(self, email=EMAIL, password=PASSWORD):
+        self.log.append((time.time(), "sign_in"))
         self.type_into("Email", email)
         self.type_into("Password", password)
         self.press("Enter")
