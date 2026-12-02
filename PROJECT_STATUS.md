@@ -15,7 +15,7 @@ Last generated: 2026-12-02 from the organisation's GitHub Project board, "Infini
 | Operator console and client portal redesign | Platform | Plain-JS consoles under a strict CSP. |
 | SDKs for Python, JavaScript and Dart | SDKs | Same behaviour in all three, with webhook signature checks. |
 | Developer handbook | Docs | 20 layer pages, 13 diagrams, 11 Ramu/Somu/Hari stories, glossary, recipes, generated code map, DB guide and API sheet, LaTeX books and PDFs. |
-| Screenshots and six narrated videos | Docs | Three app/console tours and three developer videos, offline Piper voice (LJ Speech, public domain). |
+| Screenshots and six narrated videos | Docs | Three app/console tours and three developer videos, offline Kokoro voice (Apache-2.0 model), with Piper as a fallback. Not yet listened to by a person. |
 | Deployment kit | Operations | Docker Compose with Caddy, Kubernetes manifests, deploy guide, k6 load test (laptop: ~50 transfers/s, p95 37 ms), backups and restore drill. |
 | CI, releases and supply chain | Operations | CI on every repo, release workflows (image + SBOM, Android APK), Dependabot, secret scanning, vulnerability alerts, branch protection. |
 | Licence and community files | Docs | MIT, CONTRIBUTING.md, SECURITY.md and an agent-neutral AGENTS.md in every repo; CLAUDE.md, GEMINI.md and Copilot files point to it. |

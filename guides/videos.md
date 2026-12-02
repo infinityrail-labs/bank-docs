@@ -1,6 +1,6 @@
 # The videos: what each one shows, and how they are made
 
-All six videos have a spoken voiceover. The voice is made **offline** on the computer that builds the videos (Piper, the "LJ Speech" voice, which is public domain). Nothing is sent to an online service. Each spoken sentence is also shown as a caption.
+All six videos have a spoken voiceover. The voice is made **offline** on the computer that builds the videos (Kokoro, an open-source voice model under the Apache-2.0 licence, voice "af_heart"). Nothing is sent to an online service. Each spoken sentence is also shown as a caption.
 
 > Everything on screen is the **test world**: demo data, a simulated bank, no real money.
 
@@ -29,7 +29,7 @@ All six videos have a spoken voiceover. The voice is made **offline** on the com
 python3 capture/videos.py all        # the three tours (needs the demo server, the web build and Chrome)
 python3 capture/dev_videos.py        # the three developer videos (needs the demo server)
 ```
-Add `PIPER_PY=... PIPER_VOICE=...` in front of either command for the voiceover. The setup steps are at the top of `capture/narrate.py`. Without them the videos are silent.
+Add `KOKORO_PY=... KOKORO_DIR=... KOKORO_VOICE=af_heart` in front of either command for the voiceover (Piper still works as a fallback with `PIPER_PY` and `PIPER_VOICE`). The setup steps are at the top of `capture/narrate.py`. Without them the videos are silent.
 Seed the demo server with `capture/seed.sh` first, so the data is the same every time.
 
 ## For someone who cannot watch

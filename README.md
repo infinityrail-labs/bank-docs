@@ -19,7 +19,7 @@ Banking software you can hand to other companies, plus a customer app on every p
 | [Developers: the API, call by call](videos/dev-api-walkthrough.mp4) | Register, sign in, open accounts, deposit, transfer, a safe retry, statement, ledger check. Every answer on screen is real server output. |
 | [Developers: the architecture](videos/dev-architecture.mp4) | The big picture, the request road, a transfer, the hash chain. |
 
-See [what each video shows and how they are made](guides/videos.md). All videos have a spoken voiceover made **offline** with [Piper](https://github.com/OHF-Voice/piper1-gpl) (voice: LJ Speech, public domain). Setup is in `capture/narrate.py`.
+See [what each video shows and how they are made](guides/videos.md). All videos have a spoken voiceover made **offline** with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (voice: af_heart; Piper is the fallback). Setup is in `capture/narrate.py`.
 
 ![Customer app tour](videos/customer-app-tour.gif)
 
@@ -92,7 +92,7 @@ python3 capture/screenshots.py
 python3 capture/consoles.py
 python3 capture/videos.py all        # the three app and console tours
 python3 capture/dev_videos.py        # the three developer videos (slides built from real command output)
-# Add PIPER_PY=... PIPER_VOICE=... in front of either to get the voiceover (see capture/narrate.py); without them the videos are silent.
+# Add KOKORO_PY=... KOKORO_DIR=... in front of either to get the voiceover (see capture/narrate.py); without them the videos are silent.
 ```
 The demo data is fake. **Nothing here moves real money**: no real bank is connected, and live mode refuses requests until
 a licensed partner bank is.

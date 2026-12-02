@@ -11,7 +11,7 @@ Screenshots, demo videos, tutorials, the developer handbook (one page per layer)
 - Refresh commands are in `developer/README.md`.
 
 ## Videos
-`capture/videos.py` records the app and consoles; `capture/dev_videos.py` makes the developer videos from real command output. Narration is offline (Piper, see `capture/narrate.py`). Needs a running demo server: see `capture/seed.sh`. Seeded data must be deterministic.
+`capture/videos.py` records the app and consoles; `capture/dev_videos.py` makes the developer videos from real command output. Narration is offline (Kokoro, with Piper as a fallback, see `capture/narrate.py`). Needs a running demo server: see `capture/seed.sh`. Seeded data must be deterministic.
 
 ## Conventions
 - Every claim about the code must match the code. Re-run the generators after code changes.

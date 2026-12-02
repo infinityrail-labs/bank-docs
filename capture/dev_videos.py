@@ -1,10 +1,10 @@
 """Developer videos: narrated slides built from REAL command output, no screen recording needed.
 
-    PIPER_PY=... PIPER_VOICE=... python3 capture/dev_videos.py [quickstart|api|architecture]
+    KOKORO_PY=... KOKORO_DIR=... python3 capture/dev_videos.py [quickstart|api|architecture]
 
 It needs the demo server from capture/seed.sh (API on localhost:18080, with ADMIN_TOKEN set as in consoles.py).
 Every terminal box in the API video is the answer the server really gave a moment ago; nothing is typed in by hand.
-Narration is offline (see narrate.py). Without PIPER_PY / PIPER_VOICE the videos are silent and each slide is shown for 6 seconds.
+Narration is offline (see narrate.py). Without KOKORO_PY / KOKORO_DIR (or PIPER_PY / PIPER_VOICE) the videos are silent and each slide is shown for 6 seconds.
 """
 import base64
 import html
