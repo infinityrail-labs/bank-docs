@@ -128,6 +128,11 @@ class Session:
         self.page.screenshot(path=str(path))
         print("saved", path)
 
+    def during(self, text, bottom=28):
+        """Caption and speak `text` WITHOUT waiting: the voice runs while the next action (typing, tapping) is recorded.
+        Any later pause() waits until the voice has finished, so scenes never overlap."""
+        self.caption(text, bottom)
+
     def caption(self, text, bottom=28):
         """Show a caption bar at the bottom of the page (it ends up in the video). Empty text hides it.
         With narration on, the caption is also spoken, and the next pause waits until the voice is done."""
@@ -172,8 +177,8 @@ class Session:
         if box:
             self.mark_click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
         self.pause(350)  # let the field take focus, or the first letters are lost
-        for letter in text:
-            self.page.keyboard.type(letter)
+        for i in range(0, len(text), 2):  # two letters per picture: still readable, half as long
+            self.page.keyboard.type(text[i : i + 2])
             self.frame() if self.record else self.page.wait_for_timeout(45)
 
     def press(self, key):

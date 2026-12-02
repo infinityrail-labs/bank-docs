@@ -4,7 +4,7 @@ Last generated: 2026-12-02 from the organisation's GitHub Project board, "Infini
 
 > **The honest summary:** the software is built, tested and published, but **no real bank is connected and live mode moves no money**. It is a sandbox platform, not a bank. The items under "Needs people outside the code" must happen before real money is ever involved.
 
-## Done (19)
+## Done (31)
 
 | Item | Area | What it covers |
 |---|---|---|
@@ -27,6 +27,18 @@ Last generated: 2026-12-02 from the organisation's GitHub Project board, "Infini
 | Operator accounts with roles | Platform | Done: named operators with their own tokens and four roles (viewer, support, finance, admin) on all 35 admin endpoints, named audit entries, instant switch-off. Unit tests plus a live HTTP run with every role. See the follow-up for two-person approval and operator login with a second factor. |
 | Platform: argon2 0.6 upgrade | Security | Done. argon2 0.6 with tests that hashes made by a different library (and by the old parameters) still verify, so nobody is locked out. 214 tests; CI passes. |
 | Add a Linux desktop build to CI | Operations | Done. platforms.yml builds Android, Linux, Windows (VS 2022), macOS and iOS (unsigned) on every push; all five pass. |
+| Key rotation for two-factor secrets | Security | Key ids in the stored text, SECRET_ENCRYPTION_KEY_PREVIOUS, and `bank_backend rotate-secrets`. Nobody is signed out. Tests cover rotation and unopenable secrets. |
+| Central logs: Loki and Promtail | Operations | In the ops profile; 31 days; reads container log files read-only; Grafana data source; checked end to end with a test container. |
+| SLOs, latency histogram and alert routing examples | Operations | 99.9% availability and 95% under 0.5 s targets, error-budget burn alert, slow-request warning, inhibit rule, PagerDuty/email examples. Validated with promtool and amtool. |
+| Reference email gateway for NOTIFY_URL | Product | tools/notify-gateway: standard-library Python, 8 tests, header-injection and token checks. |
+| Fingerprint/face unlock (code and fake-sensor tests) | App | local_auth behind an interface; off by default; never replaces the MPIN for payments; 8 tests. Not yet tried on a real device (tracked separately). |
+| Platform builds in CI (Android, Linux, Windows, macOS, iOS) | Operations | platforms.yml builds all five on every push; iOS and macOS unsigned; Windows on Visual Studio 2022. |
+| PostgreSQL 18 and 19 compatibility tested | Operations | All backend tests pass on 17, 18 and 19; CI also runs 19. The real database upgrade is a separate item. |
+| Per-customer daily cap | Platform | Cap across all of a customer's accounts of one currency, race-safe, with API, OpenAPI, docs and SDK methods. |
+| PDF account statements (backend) | Platform | GET /accounts/{id}/statement.pdf with a dependency-free PDF writer; checked in a real PDF reader. App button is a separate item. |
+| Threat model document | Security | docs/THREAT_MODEL.md: assets, actors, 17 threats with what the code does and the honest gaps, and questions for an independent reviewer. |
+| Merkle inclusion proof experiment | Product | experiments/merkle-proofs: RFC 6962 style, SHA-256 only; 660-byte proofs for a million blocks verified in about 2 microseconds; honest conclusions in its README. Not a quantum-safety claim. |
+| Agent-neutral instructions (AGENTS.md) | Docs | One AGENTS.md per repo for any coding agent; CLAUDE.md, GEMINI.md and Copilot files point to it. |
 
 ## In progress: partly done (10)
 
@@ -41,7 +53,7 @@ Each says what is finished and what is left.
 | Alert routing, log aggregation and SLOs | Operations | Done: SLOs and burn-rate alerts, PagerDuty/email routing examples, central logs (Loki + Promtail, verified end to end). Left, needs people: connect Alertmanager to a real on-call person, agree the targets with clients, plan log retention and access control for real money. |
 | Customer support tooling and PDF statements | Product | Done: PDF statements (GET /accounts/{id}/statement.pdf, dependency-free writer, opened in a real PDF reader). Left: a download button in the app, the same for client API keys, and staff look-up and case tools. |
 | Per-customer limits and more languages | Platform | Done: per-customer daily cap across all accounts of one currency (race-tested, SDKs updated). Left: more languages generated from openapi.yaml (not started). |
-| Quality check of the videos | Docs | Done: automated checks (levels, lengths, silences). Found: the two app tours have 7 silent stretches of 3-10 seconds where the screen is working but nobody speaks. Left: a human listening pass, and re-recording the tours with narration over those stretches. |
+| Quality check of the videos | Docs | In progress: the cause of the silent stretches was found (slow typing animations with no voice). Fix written: narration now plays during those actions and typing is twice as fast. Re-recording the three tours now. Left: a human listening pass. |
 | Quantum blockchain experiment | Product | Done: experiment 3, Merkle inclusion proofs (experiments/merkle-proofs, RFC 6962 shape, SHA-256 only): 660-byte proofs for a million blocks, verified in about 2 microseconds, with honest limits. Left: idea 1 (signed anchors with a standardised post-quantum signature), idea 2 (hybrid key exchange) and the reading list. Nothing here makes the bank quantum-safe. |
 | Upgrade PostgreSQL 17 to 19 (database and backup image together) | Operations | Done: the full test suite passes on PostgreSQL 17, 18 and 19, and CI now also runs it on 19. Left: the real upgrade of a live database (dump/restore or pg_upgrade), the backup image and a restore drill, staging first. |
 

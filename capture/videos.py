@@ -21,10 +21,11 @@ def customer_tour(pw, name, size, phone):
     s = Session(pw, size, dark=True, record=True).open()
     low = 100 if phone else 28
     say = lambda text, ms=2200: (s.caption(text, low), s.pause(ms))
+    during = lambda text: s.during(text, low)  # spoken while the next action (typing) is recorded
     nav = (lambda c: max(c, key=lambda p: p[1])) if phone else (lambda c: min(c, key=lambda p: p[0]))
     page_btn = (lambda c: min(c, key=lambda p: p[1])) if phone else (lambda c: max(c, key=lambda p: p[0]))
 
-    say("Sign in with your email and password")
+    during("Meet Ramu. He signs in with his email and his password. The app only passes them to the bank, and the bank decides everything.")
     s.sign_in()
     say("Home: your balance, your accounts as cards, and your latest activity", 3200)
 
@@ -37,13 +38,14 @@ def customer_tour(pw, name, size, phone):
     say("Send money to any account")
     s.tap_where("Send", nav)
     s.pause(1000)
+    during("Ramu pays his rent. He types the other account's number, and the amount. Today you paste the full account id; saved payees are planned.")
     s.type_into("Their account id", BILLS)
     s.type_into("Amount", "1500")
-    say("Type the amount and tap Send", 1800)
+    say("Then tap Send", 1400)
     s.tap_where("Send", page_btn)
     say("Check it once more before it goes", 2200)
     s.tap("Send", -1)
-    say("Your MPIN protects every payment", 1800)
+    during("Before the money moves, the bank asks for Ramu's secret M pin. Even a stolen phone that is already unlocked cannot send money without it.")
     s.type_into("MPIN", MPIN)
     s.tap("Confirm")
     s.pause(1200)
@@ -51,6 +53,7 @@ def customer_tour(pw, name, size, phone):
 
     s.tap_where("Add money", nav)
     s.pause(900)
+    during("To add money, Ramu types an amount and asks for a payment code. He then scans the code with any U P I app on his phone.")
     s.type_into("Amount", "500")
     s.tap("Get payment code")
     say("Add money by UPI: scan the code with any UPI app", 3500)
@@ -96,6 +99,7 @@ def console_tour(pw):
     page.goto(f"{API}/portal")
     s.pause(600)
     say("For a company that integrates: the client portal", 2400)
+    during("Somu's company signs in to its portal with a secret A P I key. That key opens only his own company's data, and nobody else's.")
     sign_in_with(secret)
     say("Test mode: fake money and a simulated bank. Nothing here is real.", 3000)
     for tab, text in [("Customers", "Your customers, and whether their identity is verified"), ("Accounts", "Their accounts and balances"),
@@ -105,9 +109,10 @@ def console_tour(pw):
     page.goto(f"{API}/portal#Payouts")
     say("Send a payout over UPI, IMPS, NEFT or RTGS", 2400)
     boxes = page.locator("input")
+    during("Somu sends a payout: he types an amount and the U P I address of the person he is paying.")
     boxes.nth(0).fill("250.00")
     boxes.nth(1).fill("asha@okbank")
-    say("Type an amount and a UPI address", 1800)
+    s.pause(600)
     click(page.get_by_role("button", name="Send payout"))
     s.pause(1500)
     say("Settled. The sandbox bank answers on demand: @fail, @pending, @timeout", 3600)
@@ -119,6 +124,7 @@ def console_tour(pw):
     page.goto(f"{API}/dashboard")
     s.pause(600)
     say("For the bank's own team: the operator console", 2400)
+    during("Hari, the bank's clerk, signs in with his own operator token. What he may do depends on his role: look, freeze accounts, decide about money, or administer.")
     sign_in_with(ADMIN)
     for tab, text in [("Overview", "Everything at a glance, and one button to verify the whole ledger"), ("Clients", "Onboard clients, keys, limits and fees")]:
         page.goto(f"{API}/dashboard#{tab}")
