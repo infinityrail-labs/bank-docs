@@ -155,8 +155,8 @@ def quickstart():
         ]), "Three things to know first. Money is always a whole number of the smallest unit. Test mode is the default, with a simulated bank. And the server always decides."),
         ("Run the tests", terminal([
             ("cargo fmt --check && cargo clippy --all-targets -- -D warnings", ""),
-            ("DATABASE_URL=postgres://... cargo test", "test result: ok. 200 passed; 0 failed"),
-        ]), "The same three commands that the continuous integration runs. Two hundred tests run against a real Postgres database, and each test gets its own fresh database."),
+            ("DATABASE_URL=postgres://... cargo test", "test result: ok. 233 passed; 0 failed"),
+        ]), "The same three commands that the continuous integration runs. Two hundred and thirty three tests run against a real Postgres database, and each test gets its own fresh database."),
         ("Where to go next", bullets([
             ("bank-docs/developer", "the handbook, one page per layer."),
             ("bank-sdks", "Python, JavaScript and Dart clients."),

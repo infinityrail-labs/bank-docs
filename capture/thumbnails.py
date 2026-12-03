@@ -35,6 +35,40 @@ def fit(path, w, h):
     return bg
 
 
+def architecture_panel(w, h):
+    """A big, readable version of the architecture: apps -> platform -> database and bank rails."""
+    im = Image.new("RGB", (w, h), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(FD + "Inter-SemiBold.otf", 24)
+    small = ImageFont.truetype(FD + "Inter-Medium.otf", 21)
+
+    def box(x, y, bw, bh, text, fill, ink=(20, 22, 40), sub=None):
+        d.rounded_rectangle((x, y, x + bw, y + bh), 16, fill=fill)
+        ty = y + (bh - 34) // 2 - (12 if sub else 0)
+        d.text((x + bw / 2, ty + 17), text, font=f, fill=ink, anchor="mm")
+        if sub:
+            d.text((x + bw / 2, ty + 52), sub, font=small, fill=ink, anchor="mm")
+
+    def arrow(x1, y1, x2, y2):
+        import math
+        d.line((x1, y1, x2, y2), fill=(110, 116, 140), width=4)
+        ang = math.atan2(y2 - y1, x2 - x1)
+        pts = [(x2, y2)] + [(x2 - 16 * math.cos(ang + k), y2 - 16 * math.sin(ang + k)) for k in (0.45, -0.45)]
+        d.polygon(pts, fill=(110, 116, 140))
+
+    box(20, 30, 170, 80, "App", (226, 230, 255))
+    box(20, 150, 170, 80, "Company API", (226, 230, 255))
+    box(20, 270, 170, 80, "Staff console", (226, 230, 255))
+    box(240, 125, 140, 130, "Rust", (91, 63, 220), (255, 255, 255), "platform")
+    box(w - 176, 60, 156, 80, "PostgreSQL", (214, 244, 228))
+    box(w - 176, 240, 156, 80, "Bank rails", (255, 238, 205), sub=None)
+    for y in (70, 190, 310):
+        arrow(190, y, 238, 190 if y == 190 else (150 if y == 70 else 230))
+    arrow(380, 160, w - 180, 100)
+    arrow(380, 220, w - 180, 280)
+    return im
+
+
 def paste_card(base, im, xy, radius=22):
     mask = Image.new("L", im.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, *im.size), radius, fill=255)
@@ -109,7 +143,7 @@ def main():
                      ('  "amount": 150000,', G_), ('  "currency": "INR"', G_), ("}", W_), ("", W_),
                      ("202 Accepted", Y_)], 640, 440), (620, 150), "Python, JS, Dart SDKs")
     card("dev-architecture", (14, 20, 18), "Developers", ["How it is", "built"], (110, 220, 150),
-         fit(ROOT / "diagrams/10-architecture-diagrams-01.png", 620, 420), (620, 150), "Rust + PostgreSQL")
+         architecture_panel(620, 380), (620, 170), "Rust + PostgreSQL")
 
 
 if __name__ == "__main__":
